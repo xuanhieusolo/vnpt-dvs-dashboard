@@ -184,16 +184,16 @@
 .compact-card .body{padding:6px 8px}
 .compact-card th,.compact-card td{padding:6px 7px;font-size:12.5px}
 .qtdn-ops-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.qtdn-ops-grid .chart{height:270px}
+.qtdn-ops-grid .chart{height:220px}
 .qtdn-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .metric-five-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .metric-five-grid .card:last-child:nth-child(odd){grid-column:1/-1}
-.metric-five-grid .chart{height:265px}
+.metric-five-grid .chart{height:210px}
 .b2a-vertical-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:8px;margin-bottom:8px}
-.chart.small{height:235px}
+.chart.small{height:195px}
 @media(max-width:1100px){.qtdn-ops-grid,.qtdn-detail-grid,.metric-five-grid,.b2a-vertical-grid{grid-template-columns:1fr}.metric-five-grid .card:last-child:nth-child(odd){grid-column:auto}}
 @media(max-width:1200px){.filterbar{grid-template-columns:repeat(4,1fr)}.kpis,.kpis.six{grid-template-columns:repeat(3,1fr)}.grid2,.grid3,.comparison-grid{grid-template-columns:1fr}.comparison-grid .card:last-child:nth-child(odd){grid-column:auto}}
-@media(max-width:700px){.wrap,.header-in{padding-left:9px;padding-right:9px}.brand{align-items:flex-start}.top-tools{flex-wrap:wrap;justify-content:flex-end}.filterbar{grid-template-columns:repeat(2,1fr)}.kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.chart{height:320px}}
+@media(max-width:700px){.wrap,.header-in{padding-left:9px;padding-right:9px}.brand{align-items:flex-start}.top-tools{flex-wrap:wrap;justify-content:flex-end}.filterbar{grid-template-columns:repeat(2,1fr)}.kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.chart{height:260px}}
 
 table td.num, table th.num, table td.center, table th.center{font-size:13px !important}
 .compact-table table td.num, .compact-table table th.num,.compact-card td.num, .compact-card th.num{font-size:12.8px !important}
@@ -215,7 +215,17 @@ select,input,button{height:39px;font-size:12px;border-radius:8px}button{cursor:p
 .section-title{margin:0 0 16px}.section-title h2{font-size:21px;letter-spacing:-.4px}.section-title .desc{font-size:12px;margin-top:5px}
 .kpis,.kpis.four,.kpis.six{gap:14px;margin-bottom:20px}.kpi{padding:18px!important;min-height:112px;border-top:3px solid #d2e6fb}.kpi:nth-child(2){border-top-color:#a6dfc6}.kpi:nth-child(3){border-top-color:#f8d699}.kpi:nth-child(4){border-top-color:#d3c6f6}.kpi-label{font-size:12px;color:#718398}.kpi-val{font-size:27px!important;letter-spacing:-.6px;margin:9px 0 7px;line-height:1.15}.kpi-sub{font-size:11px;line-height:1.65}
 .card{border-radius:13px;border-color:#e4eaf2;box-shadow:var(--shadow)}.head{padding:14px 16px;min-height:50px;font-size:14px;color:#24415f}.head .muted{font-size:11px;line-height:1.5;text-align:right}.body,.compact-card .body{padding:12px}.grid2,.grid3,.grid5,.qtdn-ops-grid,.qtdn-detail-grid,.b2a-vertical-grid,.metric-five-grid{gap:16px;margin-bottom:18px}.comparison-grid{gap:16px}
-.chart,.chart.compact,.chart.unit-metric,.chart.qtdn-metric{height:300px}.chart.tall{height:330px}.table-wrap{max-height:480px}.table-wrap.compact-table{max-height:350px}.table-wrap.mini-table{max-height:300px}
+.chart,.chart.compact,.chart.unit-metric,.chart.qtdn-metric{height:235px}.chart.tall{height:260px}.table-wrap{max-height:420px}.table-wrap.compact-table{max-height:320px}.table-wrap.mini-table{max-height:270px}
+.insight-box{background:#f7fafd;border:1px solid #e1ebf4;border-radius:10px;padding:12px 15px;margin-bottom:14px}
+.insight-box .insight-title{font-size:12px;font-weight:800;color:#0869b7;text-transform:uppercase;letter-spacing:.3px;margin-bottom:7px}
+.insight-box ul{margin:0;padding-left:18px}
+.insight-box li{font-size:12.5px;line-height:1.75;color:#2c3e50}
+.insight-box li b{color:#132d49}
+.insight-box li.i-bad{color:#9e3030}
+.insight-box li.i-bad b{color:#9e3030}
+.insight-box li.i-good{color:#146b45}
+.insight-box li.i-good b{color:#146b45}
+.insight-box .insight-empty{font-size:12px;color:#7b8da0}
 th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!important;border-bottom:1px solid #dee7f0}td,.compact-card td{padding:10px 12px!important;font-size:12px!important}tr:nth-child(even) td{background:#fbfcfe}tr:hover td{background:#edf5ff}
 #bscTable th,#bscTable td{padding:9px 8px!important;font-size:11.5px!important}#bscTable th:first-child,#bscTable td:first-child{min-width:106px;max-width:none}
 .status,table .status,.compact-table .status,.compact-card .status,#bscTable .status{font-size:12px!important;padding:5px 8px!important;border-radius:6px!important;line-height:1.25!important}.good{background:#e9f8ef!important;color:#158457}.bad{background:#fff0f0!important;color:#d74949}.warn{background:#fff5e3!important;color:#b77712}.info{background:#edf4ff!important;color:#1764a8}
@@ -224,7 +234,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
 .login-card .login-title{font-size:26px}.login-note{line-height:1.7}.login-card input{height:48px}
 .admin-form input,.admin-form select{height:38px;font-size:12px}
 @media(max-width:1200px){.filterbar{grid-template-columns:repeat(3,1fr)}.kpis.six{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:700px){.header-in,.wrap{padding-left:14px;padding-right:14px}.brand h1{font-size:19px}.brand{display:block}.top-tools{margin-top:14px;justify-content:flex-start}.filterbar{grid-template-columns:repeat(2,1fr);gap:10px}.kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:13px!important;min-height:108px}.kpi-val{font-size:22px!important}.head{align-items:flex-start;flex-direction:column;gap:4px}.head .muted{text-align:left}.chart{height:310px}.section-title h2{font-size:19px}.login-screen{overflow:auto}.login-shell{flex-shrink:0}}
+@media(max-width:700px){.header-in,.wrap{padding-left:14px;padding-right:14px}.brand h1{font-size:19px}.brand{display:block}.top-tools{margin-top:14px;justify-content:flex-start}.filterbar{grid-template-columns:repeat(2,1fr);gap:10px}.kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:13px!important;min-height:108px}.kpi-val{font-size:22px!important}.head{align-items:flex-start;flex-direction:column;gap:4px}.head .muted{text-align:left}.chart{height:260px}.section-title h2{font-size:19px}.login-screen{overflow:auto}.login-shell{flex-shrink:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.header,.login-screen,.loading,.top-tools,#appError{display:none!important}.wrap{padding:0}.panel{break-inside:avoid}.card{box-shadow:none}.table-wrap{max-height:none!important;overflow:visible}.kpi{min-height:auto}}
 </style>
@@ -323,6 +333,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- OVERVIEW -->
   <section id="overview" class="panel active">
     <div class="section-title"><div><h2>Kết quả doanh thu DVS</h2><div class="desc">Theo dõi kết quả tháng, lũy kế và mức hoàn thành theo từng mảng dịch vụ.</div></div></div>
+    <div id="overviewInsight" class="insight-box"></div>
     <div id="overviewKpis" class="kpis four"></div>
     <div class="grid2">
       <div class="card"><div class="head">Doanh thu tháng <span class="muted">Cột: Kết quả • Đường: Kế hoạch</span></div><div id="overviewMonthChart" class="chart"></div></div>
@@ -365,6 +376,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- BSC SUMMARY -->
   <section id="bsc" class="panel">
     <div class="section-title"><div><h2>Tổng hợp chỉ tiêu BSC đơn vị</h2><div class="desc">Tổng quan 4 chỉ tiêu trọng tâm: DVS, Gia hạn CNTT, PTM QTDN và PTM Hộ kinh doanh. TLHT được so với nhịp thời gian tháng để hỗ trợ điều hành.</div></div></div>
+    <div id="bscInsight" class="insight-box"></div>
     <div id="bscKpis" class="kpis four"></div>
     <div class="grid2 equal">
       <div class="card"><div class="head">Mức hoàn thành 4 chỉ tiêu <span class="muted">TLHT • đường nhịp thời gian</span></div><div id="bscSummaryChart" class="chart"></div></div>
@@ -379,6 +391,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- QTDN -->
   <section id="qtdn" class="panel">
     <div class="section-title"><div><h2>Quản trị doanh nghiệp</h2><div class="desc">Doanh thu, gia hạn CNTT, PTM QTDN, hộ kinh doanh và doanh nghiệp mới thành lập.</div></div></div>
+    <div id="qtdnInsight" class="insight-box"></div>
     <div id="qtdnKpis" class="kpis"></div>
     <div class="grid2 equal">
       <div class="card"><div class="head">Doanh thu QTDN tháng <span class="muted">Cột TH • đường KH</span></div><div id="qtdnRevenueChart" class="chart qtdn-metric"></div></div>
@@ -403,6 +416,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- B2A -->
   <section id="b2a" class="panel">
     <div class="section-title"><div><h2>B2A khách hàng doanh nghiệp</h2><div class="desc">Theo dõi kế hoạch tiếp cận, thực hiện và kết quả bán thành công theo địa bàn/AM.</div></div></div>
+    <div id="b2aInsight" class="insight-box"></div>
     <div id="b2aKpis" class="kpis"></div>
     <div class="b2a-vertical-grid">
       <div class="card"><div class="head">Tiếp cận B2A theo đơn vị <span class="muted">Biểu đồ cột</span></div><div id="b2aUnitChart" class="chart"></div></div>
@@ -417,6 +431,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- AM -->
   <section id="am" class="panel">
     <div class="section-title"><div><h2>Năng suất AM</h2><div class="desc">Đánh giá doanh thu, nhịp bán hàng và mức độ hoạt động của từng AM.</div></div></div>
+    <div id="amInsight" class="insight-box"></div>
     <div id="amKpis" class="kpis six"></div>
     <div class="grid3">
       <div class="card"><div class="head">Phân tầng doanh thu AM</div><div id="amBandChart" class="chart tall"></div></div>
@@ -429,6 +444,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- 8901 -->
   <section id="d8901" class="panel">
     <div class="section-title"><div><h2>Nhịp bán hàng DVS</h2><div class="desc">Tiến độ bán hàng theo ngày, mảng dịch vụ, đơn vị và nhân viên; đã loại SmartCA PS.</div></div></div>
+    <div id="d8901Insight" class="insight-box"></div>
     <div id="active8901Filters" class="filter-chips"></div>
     <div id="kpi8901" class="kpis six"></div>
     <div class="grid2">
@@ -451,6 +467,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
   <!-- ALERTS -->
   <section id="alerts" class="panel">
     <div class="section-title"><div><h2>Điểm nghẽn điều hành</h2><div class="desc">Tổng hợp tự động các chỉ tiêu chậm tiến độ và cá nhân/địa bàn cần tập trung.</div></div></div>
+    <div id="alertsInsight" class="insight-box"></div>
     <div class="grid2">
       <div class="card"><div class="head">Xếp hạng rủi ro theo đơn vị <span class="muted">Ưu tiên xử lý từ cao xuống thấp</span></div><div id="alertRiskChart" class="chart"></div></div>
       <div class="card"><div class="head">Nguyên tắc ưu tiên điều hành</div><div class="body">
@@ -771,6 +788,113 @@ function renderAll(){
   renderOverview();renderBSC();renderQTDN();renderB2A();renderAM();render8901();renderAlerts();
   google.charts.setOnLoadCallback(drawAllCharts);
 }
+/* ===== Nhận định nhanh (đánh giá tự động) - giúp nhìn ra điểm xấu cần cải thiện mà không cần đọc hết bảng/biểu đồ ===== */
+function renderInsightBox(id, title, items){
+  const el = byId(id); if(!el) return;
+  if(!items || !items.length){
+    el.innerHTML = `<div class="insight-title">${esc(title||'Nhận định nhanh')}</div><div class="insight-empty">Chưa đủ dữ liệu để đưa ra nhận định.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="insight-title">${esc(title||'Nhận định nhanh')}</div><ul>${items.map(it=>`<li class="${it.cls||''}">${it.html}</li>`).join('')}</ul>`;
+}
+function buildOverviewInsight(){
+  const d=DATA.overview||{metrics:[],units:[],elapsed:0};
+  const m=(d.metrics||[]).filter(Boolean), dvs=m.find(x=>x.key==='DVS')||{};
+  const groups=m.filter(x=>x.key!=='DVS');
+  const items=[];
+  const dvsBad=Number(dvs.achievement||0)<Number(d.elapsed||0);
+  items.push({cls:dvsBad?'i-bad':'i-good', html:`Doanh thu DVS tháng đạt <b>${pct(dvs.achievement)}</b> kế hoạch (nhịp thời gian ${pct(d.elapsed)}) — ${dvsBad?'đang <b>chậm hơn nhịp</b>, cần đẩy nhanh ghi nhận doanh thu trong các ngày còn lại.':'đang <b>bắt kịp hoặc vượt nhịp</b> thời gian tháng.'}`});
+  if(groups.length){
+    const weakest=groups.slice().sort((a,b)=>Number(a.achievementYtd||0)-Number(b.achievementYtd||0))[0];
+    items.push({cls:'i-bad', html:`Mảng lũy kế yếu nhất là <b>${esc(metricLabel(weakest.key,weakest.label))}</b>, TLHT lũy kế chỉ <b>${pct(weakest.achievementYtd)}</b> kế hoạch năm — cần rà soát nguyên nhân và có kế hoạch bù đắp.`});
+  }
+  if((DATA.meta&&DATA.meta.selectedUnit)==='ALL'){
+    const units=(d.units||[]).filter(u=>u&&u.unit);
+    if(units.length){
+      const worst=units.slice().sort((a,b)=>Number(b.belowPaceCount||0)-Number(a.belowPaceCount||0))[0];
+      if(Number(worst.belowPaceCount||0)>0) items.push({cls:'i-bad', html:`Đơn vị cần quan tâm nhất: <b>${esc(worst.unit)}</b> đang có <b>${int(worst.belowPaceCount)}/6</b> nhóm doanh thu dưới nhịp thời gian.`});
+      const riskCount=units.filter(u=>Number(u.belowPaceCount||0)>=4).length;
+      items.push(riskCount>0
+        ? {cls:'i-bad', html:`Có <b>${int(riskCount)}</b> đơn vị chậm từ 4/6 nhóm doanh thu trở lên — nên ưu tiên giao ban trực tiếp với các đơn vị này.`}
+        : {cls:'i-good', html:'Không có đơn vị nào chậm từ 4/6 nhóm doanh thu trở lên trong kỳ này.'});
+    }
+  }
+  return items;
+}
+function buildBSCInsight(rows, elapsed){
+  if(!rows||!rows.length) return [];
+  const items=[];
+  const full=rows.filter(r=>r.onPace===4).length;
+  items.push({cls: full===rows.length?'i-good':(full===0?'i-bad':''), html:`<b>${int(full)}/${int(rows.length)}</b> đơn vị đạt nhịp đủ cả 4 chỉ tiêu BSC trong kỳ.`});
+  const keys=[['dvs','DVS lũy kế'],['renewal','Gia hạn CNTT'],['ptm','PTM QTDN'],['hkd','PTM Hộ KD']];
+  const avgs=keys.map(([k,label])=>({label,avg:rows.reduce((s,r)=>s+Number((r[k]||{}).achievement||0),0)/rows.length}));
+  const weakest=avgs.slice().sort((a,b)=>a.avg-b.avg)[0];
+  items.push({cls:'i-bad', html:`Chỉ tiêu BSC toàn tỉnh yếu nhất: <b>${esc(weakest.label)}</b>, TLHT bình quân <b>${pct(weakest.avg)}</b>.`});
+  const sorted=rows.slice().sort((a,b)=>Number(b.totalBsc||0)-Number(a.totalBsc||0));
+  const top=sorted[0], bottom=sorted[sorted.length-1];
+  if(top&&bottom&&top!==bottom){
+    items.push({cls:'i-good', html:`Đơn vị dẫn đầu điểm BSC: <b>${esc(top.unit)}</b> (${num(top.totalBsc,1)} điểm).`});
+    items.push({cls:'i-bad', html:`Đơn vị thấp điểm BSC nhất: <b>${esc(bottom.unit)}</b> (${num(bottom.totalBsc,1)} điểm) — cần hỗ trợ thêm.`});
+  }
+  return items;
+}
+function buildQTDNInsight(d){
+  const t=d.totals||{}, elapsed=d.elapsed||0, items=[];
+  const groups=[['renewal','Gia hạn CNTT'],['ptm','PTM QTDN'],['hkd','PTM Hộ KD'],['newBiz','DN mới thành lập']];
+  const vals=groups.map(([k,label])=>({label,ach:Number((t[k]||{}).achievement||0)}));
+  const weakest=vals.slice().sort((a,b)=>a.ach-b.ach)[0];
+  items.push({cls: weakest.ach<elapsed?'i-bad':'i-good', html:`Chỉ tiêu QTDN toàn tỉnh yếu nhất: <b>${esc(weakest.label)}</b>, TLHT <b>${pct(weakest.ach)}</b> (nhịp ${pct(elapsed)}).`});
+  if((DATA.meta&&DATA.meta.selectedUnit)==='ALL' && (d.ops||[]).length){
+    const scored=(d.ops||[]).map(o=>({unit:o.unit, avg:['renewal','ptm','hkd','newBiz'].reduce((s,k)=>s+Number((o[k]||{}).achievement||0),0)/4})).sort((a,b)=>a.avg-b.avg);
+    if(scored[0]) items.push({cls:'i-bad', html:`Đơn vị yếu nhất 4 KPI QTDN: <b>${esc(scored[0].unit)}</b>, TLHT bình quân <b>${pct(scored[0].avg)}</b>.`});
+  }
+  return items;
+}
+function buildB2AInsight(d){
+  const t=d.totals||{}, items=[];
+  const zero=(d.units||[]).filter(u=>Number(u.totalApproach||0)===0);
+  items.push(zero.length
+    ? {cls:'i-bad', html:`<b>${int(zero.length)}</b> đơn vị chưa tiếp cận khách hàng B2A nào trong kỳ: ${zero.map(u=>esc(u.unit)).join(', ')}.`}
+    : {cls:'i-good', html:'Tất cả đơn vị đã có hoạt động tiếp cận B2A trong kỳ.'});
+  items.push({cls: Number(t.successRate||0)<0.5?'i-bad':'i-good', html:`Tỷ lệ bán thành công/tiếp cận toàn tỉnh: <b>${pct(t.successRate)}</b>.`});
+  if((d.units||[]).length){
+    const worst=d.units.slice().sort((a,b)=>Number(a.totalApproach||0)-Number(b.totalApproach||0))[0];
+    items.push({cls:'i-bad', html:`Đơn vị tiếp cận ít nhất: <b>${esc(worst.unit)}</b> (${int(worst.totalApproach)} khách hàng).`});
+  }
+  return items;
+}
+function buildAMInsight(d){
+  const t=d.totals, items=[];
+  items.push({cls: t.noRevenueAM>0?'i-bad':'i-good', html:`<b>${int(t.noRevenueAM)}/${int(t.amCount)}</b> AM (${pct(t.amCount?t.noRevenueAM/t.amCount:0)}) chưa có doanh thu trong kỳ.`});
+  const low=d.rows.filter(r=>r.revenueTotal<5000000 && r.revenueTotal>0).length;
+  if(low>0) items.push({cls:'i-bad', html:`<b>${int(low)}</b> AM có doanh thu dưới 5 triệu — cần giao chỉ tiêu cụ thể theo tuần.`});
+  if((d.units||[]).length){
+    const worstUnit=d.units.slice().sort((a,b)=>a.avgRevenue-b.avgRevenue)[0];
+    items.push({cls:'i-bad', html:`Đơn vị có năng suất AM bình quân thấp nhất: <b>${esc(worstUnit.unit)}</b> (${money(worstUnit.avgRevenue)}/AM).`});
+  }
+  return items;
+}
+function build8901Insight(d){
+  const items=[];
+  const zeroToday=(d.units||[]).filter(u=>Number(u.todayTransactions||0)===0);
+  items.push(zeroToday.length
+    ? {cls:'i-bad', html:`<b>${int(zeroToday.length)}</b> đơn vị chưa phát sinh giao dịch tại ngày dữ liệu gần nhất: ${zeroToday.slice(0,6).map(u=>esc(u.unit)).join(', ')}${zeroToday.length>6?'…':''}.`}
+    : {cls:'i-good', html:'Tất cả đơn vị đều có phát sinh giao dịch tại ngày dữ liệu gần nhất.'});
+  const dropping=(d.units||[]).filter(u=>u.trend3d!==null && u.trend3d<=-0.3).sort((a,b)=>a.trend3d-b.trend3d);
+  if(dropping.length) items.push({cls:'i-bad', html:`<b>${int(dropping.length)}</b> đơn vị giảm trên 30% nhịp bán hàng so với 3 ngày trước, đáng chú ý nhất: <b>${esc(dropping[0].unit)}</b> (${signedPct(dropping[0].trend3d)}).`});
+  return items;
+}
+function buildAlertsInsight(d){
+  const items=[]; const ut=d.unitTable||[];
+  const danger=(d.items||[]).filter(x=>x.level==='danger').length;
+  items.push({cls: danger>0?'i-bad':'i-good', html:`Có <b>${int(danger)}</b> cảnh báo mức nguy cơ cao đang cần xử lý.`});
+  if(ut.length){
+    const top=ut[0];
+    items.push({cls:'i-bad', html:`Đơn vị cần ưu tiên điều hành nhất: <b>${esc(top.unit)}</b> (điểm rủi ro ${int(top.score)}) — ${top.issues&&top.issues.length? esc(top.issues.slice(0,3).join('; ')):'nhiều chỉ tiêu dưới nhịp'}.`});
+  }
+  return items;
+}
+
 function renderOverview(){
   const d=DATA.overview||{metrics:[],units:[],elapsed:0};
   const m=(d.metrics||[]).filter(Boolean), dvs=m.find(x=>x.key==='DVS')||{};
@@ -816,6 +940,7 @@ function renderOverview(){
       <td class="num">${int(u.belowPaceCount)}/6</td>
     </tr>`).join('')+
     '</tbody>';
+  renderInsightBox('overviewInsight','Nhận định nhanh - Kết quả doanh thu',buildOverviewInsight());
 }
 
 function getBSCRows(){
@@ -867,6 +992,7 @@ function renderBSC(){
     <tr><th class="num">TH/KH</th><th class="num">TLHT</th><th class="num">Điểm</th><th>XH</th><th class="num">TH/KH</th><th class="num">TLHT</th><th class="num">Điểm</th><th>XH</th><th class="num">TH/KH</th><th class="num">TLHT</th><th class="num">Điểm</th><th>XH</th><th class="num">TH/KH</th><th class="num">TLHT</th><th class="num">Điểm</th><th>XH</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td class="strong">${esc(r.unit)}</td>${metricCell(r.dvs,'money')}${metricCell(r.renewal,'count')}${metricCell(r.ptm,'money')}${metricCell(r.hkd,'count')}<td class="num strong">${num(r.totalBsc,1)}</td><td class="center strong">#${r.totalBscRank||'—'}</td><td class="center strong">${r.onPace}/4</td></tr>`).join('')+
     `</tbody>`;
+  renderInsightBox('bscInsight','Nhận định nhanh - BSC',buildBSCInsight(rows,elapsed));
 }
 function drawBSCCharts(){
   const rows=getBSCRows(),elapsed=Number((DATA.overview&&DATA.overview.elapsed)||0);
@@ -901,6 +1027,7 @@ function renderQTDN(){
   renderQtdnMetricTable('qtdnPtmTable',d.ops||[],'ptm');
   renderQtdnMetricTable('qtdnHkdTable',d.ops||[],'hkd');
   renderQtdnMetricTable('qtdnNewBizTable',d.ops||[],'newBiz');
+  renderInsightBox('qtdnInsight','Nhận định nhanh - QTDN',buildQTDNInsight(d));
 }
 
 function renderQtdnMetricTable(id,rows,key){
@@ -924,6 +1051,7 @@ function renderB2A(){
   document.getElementById('b2aAMTable').innerHTML=
    `<thead><tr><th>#</th><th>AM</th><th>Đơn vị</th><th class="num">Tiếp cận</th><th class="num">Bán TC</th><th class="num">HH TLHT</th><th class="num">TN TLHT</th></tr></thead><tbody>`+
    d.employees.slice(0,60).map((x,i)=>`<tr><td>${i+1}</td><td class="strong">${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="num">${int(x.totalApproach)}</td><td class="num">${int(x.totalSuccess)}</td><td class="num">${pct(x.achievementExisting)}</td><td class="num">${pct(x.achievementPotential)}</td></tr>`).join('')+'</tbody>';
+  renderInsightBox('b2aInsight','Nhận định nhanh - B2A',buildB2AInsight(d));
 }
 function renderAM(){
   const d=DATA.am,t=d.totals;
@@ -939,6 +1067,7 @@ function renderAM(){
   document.getElementById('amTable').innerHTML=
    `<thead><tr><th>#</th><th>AM</th><th>Đơn vị</th><th class="num">DT PTM</th><th class="num">DT GH</th><th class="num">DT HĐ tự quản</th><th class="num">Tổng DT</th><th class="num">DT PTM QTDN</th><th class="center">XH PTM</th><th class="num">GD 8901</th><th class="num">PTM</th><th class="num">GH</th><th class="num">Ngày hoạt động</th><th class="num">GD/ngày HĐ</th><th>Ngày bán cuối</th><th>Đánh giá</th></tr></thead><tbody>`+
    d.rows.map((x,i)=>`<tr><td>${i+1}</td><td class="strong">${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="num">${money(x.revenuePTM)}</td><td class="num">${money(x.revenueRenewal)}</td><td class="num">${money(x.revenueSelf)}</td><td class="num strong">${money(x.revenueTotal)}</td><td class="num">${money(x.revenuePTMQTDN)}</td><td class="center strong">${x.rankPTM?'#'+int(x.rankPTM):'—'}</td><td class="num">${int(x.transactions)}</td><td class="num">${int(x.ptmCount)}</td><td class="num">${int(x.renewalCount)}</td><td class="num">${int(x.activeDays)}</td><td class="num">${num(x.txPerActiveDay,1)}</td><td>${x.lastSaleDate?dateVN(x.lastSaleDate):'—'}</td><td>${status(x.status)}</td></tr>`).join('')+'</tbody>';
+  renderInsightBox('amInsight','Nhận định nhanh - Năng suất AM',buildAMInsight(d));
 }
 function init8901Filters(d,force){
   const prev={from:val('fFrom'),to:val('fTo'),segment:val('fSegment'),service:val('fService'),type:val('fType')};
@@ -970,6 +1099,7 @@ function render8901(){
    `<thead><tr><th>Ngày</th><th>Đơn vị</th><th>Mảng</th><th>Loại</th><th>Dịch vụ</th><th>Nhân viên</th><th>Khách hàng</th><th>MST/GT</th><th class="num">DT</th><th>Mã GD</th></tr></thead><tbody>`+
    d.details.map(x=>`<tr><td>${dateVN(x.date)}</td><td>${esc(x.unit)}</td><td>${esc(x.segment)}</td><td>${esc(x.type)}</td><td>${esc(x.service)}</td><td>${esc(x.employee)}</td><td>${esc(x.customer)}</td><td>${esc(x.taxId)}</td><td class="num">${money(x.revenue)}</td><td>${esc(x.transactionId)}</td></tr>`).join('')+'</tbody>';
   renderHeat(d.heatmap);
+  renderInsightBox('d8901Insight','Nhận định nhanh - Nhịp bán hàng',build8901Insight(d));
 }
 function renderAlerts(){
   const d=DATA.alerts;
@@ -988,6 +1118,7 @@ function renderAlerts(){
   byId('bottleneckUnitTable').innerHTML=`<thead><tr><th>Đơn vị</th><th class="num">Điểm</th><th class="num">DVS tháng</th><th class="num">DVS LK</th><th class="num">QTDN</th><th class="num">GH</th><th class="num">PTM</th><th class="num">HKD</th><th class="num">DN MTL</th><th class="num">B2A</th><th class="num">GD DVS</th><th>Điểm nghẽn</th><th>AM cần tập trung</th></tr></thead><tbody>`+
     ut.map(x=>`<tr><td class="strong">${esc(x.unit)}</td><td class="num strong">${int(x.score)}</td><td class="num">${metricPct(x.dvsMonth,DATA.overview.elapsed)}</td><td class="num">${metricPct(x.dvsYtd,1)}</td><td class="num">${metricPct(x.qtdnMonth,DATA.overview.elapsed)}</td><td class="num">${metricPct(x.renewal,DATA.overview.elapsed)}</td><td class="num">${metricPct(x.ptm,DATA.overview.elapsed)}</td><td class="num">${metricPct(x.hkd,DATA.overview.elapsed)}</td><td class="num">${metricPct(x.newBiz,DATA.overview.elapsed)}</td><td class="num">${int(x.b2aApproach)} KH</td><td class="num">${int(x.transactions)}</td><td class="issues">${x.issues.length?x.issues.map(z=>`• ${esc(z)}`).join('<br>'):'—'}</td><td class="low-am">${x.lowAM.length?x.lowAM.map(a=>`${esc(a.name)} (${money(a.revenue)})`).join('<br>'):'—'}</td></tr>`).join('')+'</tbody>';
   document.getElementById('alertList').innerHTML=d.items.slice(0,50).map(x=>`<div class="alert ${x.level}"><div class="alert-title">${esc(x.title)}<span class="score">${int(x.score)}</span></div><div class="alert-detail">${esc(x.category)} • ${esc(x.detail)}</div></div>`).join('')||'<div class="section-note">Chưa có cảnh báo đáng kể theo ngưỡng hiện tại.</div>';
+  renderInsightBox('alertsInsight','Nhận định nhanh - Điểm nghẽn',buildAlertsInsight(d));
 }
 
 function exportUnitWord(){
@@ -1080,21 +1211,23 @@ function drawOverviewGroupRank(groups){
   const dt=new google.visualization.DataTable();
   dt.addColumn('string','Mảng');
   dt.addColumn('number','TLHT lũy kế');
+  dt.addColumn({type:'string',role:'style'});
   dt.addColumn({type:'string',role:'annotation'});
   dt.addColumn({type:'string',role:'tooltip'});
   rows.forEach((x,i)=>{
-    const pctYtd=Number(x.achievementYtd||0)*100;
+    const ach=Number(x.achievementYtd||0);
+    const pctYtd=ach*100;
     const rank=rows.length-i;
     dt.addRow([
       metricLabel(x.key,x.label),
       pctYtd,
+      statusColor(ach,1),
       '#'+rank+' • '+pctYtd.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%',
       'Xếp hạng: '+rank+'\nTH lũy kế: '+num(x.actualYtd,1)+' tr.đ\nKH lũy kế: '+num(x.planYtd,1)+' tr.đ\nTLHT: '+pctYtd.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%'
     ]);
   });
   const o=opt();
   o.legend={position:'none'};
-  o.colors=['#0066B3'];
   o.chartArea={left:125,top:18,width:'72%',height:'82%'};
   o.hAxis={title:'TLHT lũy kế (%)',minValue:0,textStyle:{fontSize:9},gridlines:{count:5}};
   o.vAxis={textStyle:{fontSize:10}};
@@ -1225,6 +1358,8 @@ function renderHeat(h){
 function fill(id,arr,label){byId(id).innerHTML=`<option value="ALL">${label}</option>`+arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}
 function kpi(label,value,sub,foot){return `<div class="card kpi"><div class="kpi-label">${label}</div><div class="kpi-val">${value}</div><div class="kpi-sub">${sub||''}${foot?'<br>'+foot:''}</div></div>`}
 function metricPct(v,elapsed){if(v===undefined||v===null)return'—';const cls=v>=1?'good':v>=elapsed?'info':v<elapsed-.1?'bad':'warn';return `<span class="status ${cls}">${pct(v)}</span>`}
+// Mau hex cho cot role:'style' trong bieu do Google Charts, dung chung nguong voi metricPct() de nhat quan.
+function statusColor(v,elapsed){v=Number(v||0);elapsed=Number(elapsed||0);if(v>=1)return'#158457';if(v>=elapsed)return'#1764a8';if(v<elapsed-.1)return'#d74949';return'#b77712';}
 function status(s){let c='info';if(s==='Tốt')c='good';else if(s.includes('Chưa')||s.includes('Ngừng'))c='bad';else if(s.includes('dưới'))c='warn';return `<span class="status ${c}">${esc(s)}</span>`}
 function gap(v){return `<span class="${v>=0?'delta-pos':'delta-neg'}">${signedPct(v)}</span>`}
 function byId(x){return document.getElementById(x)}
