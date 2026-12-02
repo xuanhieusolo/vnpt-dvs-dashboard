@@ -5,10 +5,11 @@ const { dispatch } = require('./src/rpc');
 const accounts = require('./src/store/accounts');
 
 async function seedAdminIfNeeded() {
-  const res = await accounts.ensureSeedAdmin(process.env.ADMIN_USERNAME, process.env.ADMIN_PASSWORD);
-  if (res.skipped) return;
-  if (res.ok) console.log(`Đã tạo tài khoản admin đầu tiên: ${process.env.ADMIN_USERNAME}`);
-  else console.warn(`Không tạo được tài khoản admin đầu tiên: ${res.message} (đặt ADMIN_USERNAME/ADMIN_PASSWORD trong biến môi trường)`);
+  // Dong bo (khong chi tao 1 lan) de tu phuc hoi duoc neu truoc do lo dat sai/thua khoang trang.
+  const res = await accounts.reconcileAdminFromEnv(process.env.ADMIN_USERNAME, process.env.ADMIN_PASSWORD);
+  if (res.skipped) { console.warn(`Bỏ qua đồng bộ tài khoản admin: ${res.message}`); return; }
+  if (res.ok) console.log(`Đã đồng bộ tài khoản admin từ biến môi trường: ${String(process.env.ADMIN_USERNAME || '').trim()}`);
+  else console.warn(`Không đồng bộ được tài khoản admin: ${res.message}`);
 }
 
 const app = express();
@@ -27,14 +28,25 @@ app.post('/api/rpc/:method', async (req, res) => {
 
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
-// Chan doan tu xa, KHONG lo mat khau/username - chi tra ve so luong + co/khong co.
+// Chan doan tu xa, KHONG lo mat khau/username - chi tra ve so luong, do dai, co/khong co khoang trang thua.
 app.get('/api/diag', (req, res) => {
-  let accountCount = -1, error = null;
-  try { accountCount = accounts.listAccounts().length; } catch (e) { error = e.message; }
+  let accountCount = -1, error = null, adminUsernamesFromEnvFound = null;
+  const rawUser = process.env.ADMIN_USERNAME || '';
+  const rawPass = process.env.ADMIN_PASSWORD || '';
+  try {
+    const rows = accounts.listAccounts();
+    accountCount = rows.length;
+    adminUsernamesFromEnvFound = !!rows.find(x => x.username === rawUser.trim());
+  } catch (e) { error = e.message; }
   res.json({
     accountCount,
-    hasAdminUsernameEnv: !!process.env.ADMIN_USERNAME,
-    hasAdminPasswordEnv: !!process.env.ADMIN_PASSWORD,
+    hasAdminUsernameEnv: !!rawUser,
+    hasAdminPasswordEnv: !!rawPass,
+    adminUsernameEnvLength: rawUser.length,
+    adminUsernameEnvHasWhitespace: rawUser !== rawUser.trim(),
+    adminPasswordEnvLength: rawPass.length,
+    adminPasswordEnvHasWhitespace: rawPass !== rawPass.trim(),
+    adminAccountMatchesEnvUsername: adminUsernamesFromEnvFound,
     dataDir: process.env.DATA_DIR || './data',
     deployedCommit: process.env.RENDER_GIT_COMMIT || null,
     error

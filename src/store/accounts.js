@@ -61,6 +61,8 @@ function deleteAccount(username, actingUsername) {
 }
 
 async function ensureSeedAdmin(username, password) {
+  username = String(username || '').trim();
+  password = String(password || '').trim();
   const rows = listAccounts();
   if (rows.length) return { ok: true, skipped: true };
   if (!username || !password) return { ok: false, message: 'Thiếu ADMIN_USERNAME/ADMIN_PASSWORD.' };
@@ -72,4 +74,20 @@ async function ensureSeedAdmin(username, password) {
   return { ok: true };
 }
 
-module.exports = { listAccounts, findAccount, publicAccounts, verifyPassword, upsertAccount, deleteAccount, ensureSeedAdmin };
+/**
+ * Dong bo tai khoan admin tu bien moi truong MOI LAN server khoi dong (khong chi khi rong).
+ * Muc dich: tren PaaS khong co shell (vd Render free), day la cach DUY NHAT nguoi dung tu phuc hoi
+ * dang nhap neu lo nhap sai/dinh khoang trang luc dat ADMIN_USERNAME/ADMIN_PASSWORD - chi can sua
+ * bien moi truong roi redeploy la tai khoan admin duoc ghi de lai dung gia tri moi, khong can vao
+ * duoc giao dien de doi mat khau truoc do.
+ * Luu y: neu ai do doi mat khau tai khoan nay qua giao dien Quan tri, mat khau se bi ghi de lai theo
+ * bien moi truong trong lan khoi dong ke tiep - day la danh doi chap nhan duoc cho kha nang tu phuc hoi.
+ */
+async function reconcileAdminFromEnv(usernameRaw, passwordRaw) {
+  const username = String(usernameRaw || '').trim();
+  const password = String(passwordRaw || '').trim();
+  if (!username || !password) return { ok: false, skipped: true, message: 'Thiếu ADMIN_USERNAME/ADMIN_PASSWORD.' };
+  return upsertAccount({ username, password, role: 'admin', fullName: 'Quản trị viên', active: true }, 'system-env');
+}
+
+module.exports = { listAccounts, findAccount, publicAccounts, verifyPassword, upsertAccount, deleteAccount, ensureSeedAdmin, reconcileAdminFromEnv };
