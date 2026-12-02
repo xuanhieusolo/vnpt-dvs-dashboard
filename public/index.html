@@ -546,12 +546,25 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
       }
     });
   }
+  // Chi dung mot thuoc tinh "script" don gian (khong defineProperty tren chinh object "google"),
+  // de tranh moi kha nang xung dot voi thu vien Google Charts dang dung chung namespace "google".
   window.google = window.google || {};
-  Object.defineProperty(window.google, 'script', {
-    configurable: true,
-    get(){ return { run: makeRunner() }; }
-  });
+  window.google.script = {
+    get run(){ return makeRunner(); }
+  };
 })();
+
+// Bat loi JS toan cuc va hien ra man hinh dang nhap (neu dang hien) de khong con loi "am tham"
+// chi thay duoc qua DevTools - giup chan doan nhanh hon tu xa.
+window.addEventListener('error', function(ev){
+  console.error('Loi JS toan cuc:', ev.error || ev.message);
+  const el = document.getElementById('loginError');
+  const loginVisible = !document.getElementById('loginScreen').classList.contains('hidden');
+  if (el && loginVisible && !el.textContent) el.textContent = 'Lỗi giao diện: ' + (ev.message || (ev.error && ev.error.message) || 'không rõ nguyên nhân') + ' (xem Console để biết chi tiết).';
+});
+window.addEventListener('unhandledrejection', function(ev){
+  console.error('Loi Promise chua xu ly:', ev.reason);
+});
 
 google.charts.load('current',{packages:['corechart','bar']});
 google.charts.setOnLoadCallback(()=>{if(DATA)drawAllCharts();});
@@ -565,32 +578,59 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   setTimeout(drawAllCharts,60);
 });
 
+/**
+ * Goi API truc tiep bang fetch(), khong qua lop gia lap google.script.run - dung rieng cho luong
+ * dang nhap/xac thuc phien de giam be mat nghi van khi co loi o man hinh dang nhap.
+ */
+async function callApi(method, args){
+  let r;
+  try{
+    r = await fetch('/api/rpc/'+method, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({args: args||[]})
+    });
+  }catch(networkErr){
+    throw new Error('Không kết nối được tới máy chủ (lỗi mạng): '+(networkErr&&networkErr.message||networkErr));
+  }
+  let data={};
+  try{ data = await r.json(); }catch(parseErr){
+    throw new Error('Máy chủ trả về dữ liệu không hợp lệ (HTTP '+r.status+').');
+  }
+  if(!r.ok || data.error) throw new Error(data.error || ('HTTP '+r.status));
+  return data.result;
+}
+
 function initAuth(){
   AUTH_TOKEN=sessionStorage.getItem('dvs_auth_token')||'';
   AUTH_USER=sessionStorage.getItem('dvs_auth_user')||'';
   AUTH_ROLE=sessionStorage.getItem('dvs_auth_role')||'user';
   if(!AUTH_TOKEN){showLogin();return;}
-  google.script.run.withSuccessHandler(r=>{
+  callApi('validateDashboardSession',[AUTH_TOKEN]).then(r=>{
     if(r&&r.ok){AUTH_USER=r.user||AUTH_USER;AUTH_ROLE=r.role||AUTH_ROLE;showApp();loadAll();}
     else{clearAuth();showLogin();}
-  }).withFailureHandler(()=>{clearAuth();showLogin();}).validateDashboardSession(AUTH_TOKEN);
+  }).catch(()=>{clearAuth();showLogin();});
 }
-function loginDashboard(){
+async function loginDashboard(){
   const u=val('loginUser').trim(),p=val('loginPass');
   byId('loginError').textContent='';
   if(!u||!p){byId('loginError').textContent='Vui lòng nhập đầy đủ tài khoản và mật khẩu.';return;}
   byId('loginBtn').disabled=true;byId('loginBtn').textContent='Đang đăng nhập...';
-  google.script.run.withSuccessHandler(r=>{
-    byId('loginBtn').disabled=false;byId('loginBtn').textContent='Đăng nhập';
+  try{
+    const r = await callApi('authenticateDashboard',[u,p]);
     if(!r||!r.ok){byId('loginError').textContent=(r&&r.message)||'Đăng nhập không thành công.';return;}
     AUTH_TOKEN=r.token;AUTH_USER=r.user;AUTH_ROLE=r.role||'user';
     sessionStorage.setItem('dvs_auth_token',AUTH_TOKEN);sessionStorage.setItem('dvs_auth_user',AUTH_USER);sessionStorage.setItem('dvs_auth_role',AUTH_ROLE);
     byId('loginPass').value='';showApp();loadAll();
-  }).withFailureHandler(e=>{byId('loginBtn').disabled=false;byId('loginBtn').textContent='Đăng nhập';byId('loginError').textContent=e.message||e;}).authenticateDashboard(u,p);
+  }catch(e){
+    byId('loginError').textContent=(e&&e.message)||String(e);
+  }finally{
+    byId('loginBtn').disabled=false;byId('loginBtn').textContent='Đăng nhập hệ thống';
+  }
 }
 function logoutDashboardClient(){
   const t=AUTH_TOKEN;clearAuth();showLogin();
-  if(t)google.script.run.logoutDashboard(t);
+  if(t)callApi('logoutDashboard',[t]).catch(()=>{});
 }
 function clearAuth(){AUTH_TOKEN='';AUTH_USER='';AUTH_ROLE='user';sessionStorage.removeItem('dvs_auth_token');sessionStorage.removeItem('dvs_auth_user');sessionStorage.removeItem('dvs_auth_role');DATA=null;D8901=null;filtersReady=false;}
 function showLogin(){byId('loginScreen').classList.remove('hidden');byId('appShell').classList.add('hidden');byId('loading').classList.add('hidden');setTimeout(()=>byId('loginUser').focus(),60);}
