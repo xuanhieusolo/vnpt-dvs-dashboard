@@ -27,6 +27,20 @@ app.post('/api/rpc/:method', async (req, res) => {
 
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+// Chan doan tu xa, KHONG lo mat khau/username - chi tra ve so luong + co/khong co.
+app.get('/api/diag', (req, res) => {
+  let accountCount = -1, error = null;
+  try { accountCount = accounts.listAccounts().length; } catch (e) { error = e.message; }
+  res.json({
+    accountCount,
+    hasAdminUsernameEnv: !!process.env.ADMIN_USERNAME,
+    hasAdminPasswordEnv: !!process.env.ADMIN_PASSWORD,
+    dataDir: process.env.DATA_DIR || './data',
+    deployedCommit: process.env.RENDER_GIT_COMMIT || null,
+    error
+  });
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
