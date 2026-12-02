@@ -516,12 +516,17 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
  */
 (function(){
   function makeRunner(){
+    // QUAN TRONG: moi buoc trong chuoi .withSuccessHandler().withFailureHandler().tenHam(...)
+    // phai tra ve CHINH proxy nay (khong phai object "runner" tho ben trong), neu khong buoc goi
+    // ham dong (vd .getDashboardBundleV2(...)) o cuoi chuoi se khong con di qua proxy nua va nem
+    // TypeError "... is not a function" - loi nay tung khien toan bo man hinh "Dang tai du lieu"
+    // bi treo vinh vien vi handler that bai khong bao gio duoc goi.
     let okHandler = null, failHandler = null;
-    const runner = {
-      withSuccessHandler(fn){ okHandler = fn; return runner; },
-      withFailureHandler(fn){ failHandler = fn; return runner; }
+    const runnerMethods = {
+      withSuccessHandler(fn){ okHandler = fn; return proxy; },
+      withFailureHandler(fn){ failHandler = fn; return proxy; }
     };
-    return new Proxy(runner, {
+    const proxy = new Proxy(runnerMethods, {
       get(target, prop){
         if (prop in target) return target[prop];
         return function(...args){
@@ -541,10 +546,11 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
           }).catch((err) => {
             if (failHandler) failHandler(err); else console.error(err);
           });
-          return runner;
+          return proxy;
         };
       }
     });
+    return proxy;
   }
   // Chi dung mot thuoc tinh "script" don gian (khong defineProperty tren chinh object "google"),
   // de tranh moi kha nang xung dot voi thu vien Google Charts dang dung chung namespace "google".
@@ -686,7 +692,20 @@ function reload8901(){
   google.script.run.withSuccessHandler(d=>{D8901=d;init8901Filters(d,true);render8901();draw8901Charts();loading(false)}).withFailureHandler(fail).get8901DashboardV2(AUTH_TOKEN,f);
 }
 function fail(e){loading(false);const msg=(e&&e.message)||String(e||'');if(/Phiên đăng nhập/i.test(msg)){clearAuth();showLogin();byId('loginError').textContent=msg;return;}byId('appErrorText').textContent='Không tải được dữ liệu: '+msg;byId('appError').classList.remove('hidden')}
-function loading(x){document.getElementById('loading').classList.toggle('hidden',!x);document.querySelectorAll('.primary-btn').forEach(b=>b.disabled=x);if(x)byId('appError').classList.add('hidden');}
+let LOADING_WATCHDOG=null;
+function loading(x){
+  document.getElementById('loading').classList.toggle('hidden',!x);
+  document.querySelectorAll('.primary-btn').forEach(b=>b.disabled=x);
+  if(x){
+    byId('appError').classList.add('hidden');
+    clearTimeout(LOADING_WATCHDOG);
+    LOADING_WATCHDOG=setTimeout(()=>{
+      if(!document.getElementById('loading').classList.contains('hidden')) fail(new Error('Quá thời gian chờ phản hồi từ máy chủ (30 giây). Vui lòng thử lại.'));
+    },30000);
+  } else {
+    clearTimeout(LOADING_WATCHDOG);
+  }
+}
 function val(id){return document.getElementById(id).value}
 
 /* ===== Quản trị hệ thống ===== */
