@@ -3,6 +3,8 @@ const express = require('express');
 const { PORT } = require('./src/config');
 const { dispatch } = require('./src/rpc');
 const accounts = require('./src/store/accounts');
+const sources = require('./src/store/sources');
+const { getDashboardBundle } = require('./src/compute/bundle');
 
 async function seedAdminIfNeeded() {
   // Dong bo (khong chi tao 1 lan) de tu phuc hoi duoc neu truoc do lo dat sai/thua khoang trang.
@@ -51,6 +53,32 @@ app.get('/api/diag', (req, res) => {
     deployedCommit: process.env.RENDER_GIT_COMMIT || null,
     error
   });
+});
+
+// Chan doan khoi tao bao cao, KHONG tra ve du lieu that - chi tra ve trang thai/thoi gian/loi.
+app.get('/api/diag/bundle', async (req, res) => {
+  const sourceList = (() => { try { return sources.listSources(); } catch (e) { return []; } })();
+  const started = Date.now();
+  try {
+    const timeoutMs = 25000;
+    const result = await Promise.race([
+      getDashboardBundle('ALL', req.query.month),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT_' + timeoutMs + 'ms')), timeoutMs))
+    ]);
+    res.json({
+      ok: true, tookMs: Date.now() - started,
+      sourcesConfigured: sourceList.length,
+      resolvedMonth: result.meta.dataMonth, dataMonthLabel: result.meta.dataMonthLabel,
+      maxDataDate: result.meta.maxDataDate, sourceRows8901: result.meta.sourceRows8901
+    });
+  } catch (e) {
+    res.json({
+      ok: false, tookMs: Date.now() - started,
+      sourcesConfigured: sourceList.length,
+      sourcesSummary: sourceList.map(s => ({ month: s.month, status: s.status })),
+      error: e.message
+    });
+  }
 });
 
 app.get('*', (req, res) => {
