@@ -190,8 +190,9 @@
 .metric-five-grid .card:last-child:nth-child(odd){grid-column:1/-1}
 .metric-five-grid .chart{height:210px}
 .b2a-vertical-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:8px;margin-bottom:8px}
+.am-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .chart.small{height:195px}
-@media(max-width:1100px){.qtdn-ops-grid,.qtdn-detail-grid,.metric-five-grid,.b2a-vertical-grid{grid-template-columns:1fr}.metric-five-grid .card:last-child:nth-child(odd){grid-column:auto}}
+@media(max-width:1100px){.qtdn-ops-grid,.qtdn-detail-grid,.metric-five-grid,.b2a-vertical-grid,.am-chart-grid{grid-template-columns:1fr}.metric-five-grid .card:last-child:nth-child(odd){grid-column:auto}}
 @media(max-width:1200px){.filterbar{grid-template-columns:repeat(4,1fr)}.kpis,.kpis.six{grid-template-columns:repeat(3,1fr)}.grid2,.grid3,.comparison-grid{grid-template-columns:1fr}.comparison-grid .card:last-child:nth-child(odd){grid-column:auto}}
 @media(max-width:700px){.wrap,.header-in{padding-left:9px;padding-right:9px}.brand{align-items:flex-start}.top-tools{flex-wrap:wrap;justify-content:flex-end}.filterbar{grid-template-columns:repeat(2,1fr)}.kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.chart{height:260px}}
 
@@ -357,7 +358,7 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
       </div>
     </div>
     <div id="overviewFiveMetrics" class="comparison-block">
-      <div class="section-title" style="margin-top:12px"><div><h2>Kết quả 5 mảng theo địa bàn</h2><div class="desc">Cột: TH tháng + TH lũy kế • Đường: KH tháng + KH lũy kế. Hiển thị khi chọn TOÀN TỈNH.</div></div></div>
+      <div class="section-title" style="margin-top:12px"><div><h2>Kết quả 5 mảng theo địa bàn</h2><div class="desc">Cột: TLHT tháng + TLHT lũy kế (đỏ/vàng/xanh theo mức độ đạt) • Đường đứt: nhịp thời gian tháng. Hiển thị khi chọn TOÀN TỈNH.</div></div></div>
       <div class="metric-five-grid">
         <div class="card"><div class="head">Chính quyền số</div><div id="metricCQSChart" class="chart"></div></div>
         <div class="card"><div class="head">An toàn thông tin</div><div id="metricATTTChart" class="chart"></div></div>
@@ -433,10 +434,11 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
     <div class="section-title"><div><h2>Năng suất AM</h2><div class="desc">Đánh giá doanh thu, nhịp bán hàng và mức độ hoạt động của từng AM.</div></div></div>
     <div id="amInsight" class="insight-box"></div>
     <div id="amKpis" class="kpis six"></div>
-    <div class="grid3">
-      <div class="card"><div class="head">Phân tầng doanh thu AM</div><div id="amBandChart" class="chart tall"></div></div>
-      <div class="card"><div class="head">Top AM theo tổng doanh thu</div><div id="amRevenueChart" class="chart tall"></div></div>
-      <div class="card"><div class="head">Năng suất AM theo đơn vị</div><div id="amUnitChart" class="chart tall"></div></div>
+    <div class="am-chart-grid">
+      <div class="card"><div class="head">Phân tầng doanh thu AM <span class="muted">Số AM mỗi mức doanh thu</span></div><div id="amBandChart" class="chart"></div></div>
+      <div class="card"><div class="head">Top 10 AM theo tổng doanh thu <span class="muted">Màu theo mức đánh giá</span></div><div id="amRevenueChart" class="chart"></div></div>
+      <div class="card"><div class="head">DT bình quân/AM theo đơn vị <span class="muted">Triệu đồng</span></div><div id="amUnitRevenueChart" class="chart"></div></div>
+      <div class="card"><div class="head">Giao dịch bình quân/AM theo đơn vị <span class="muted">Số GD 8901</span></div><div id="amUnitTxChart" class="chart"></div></div>
     </div>
     <div class="card"><div class="head">Bảng năng suất lao động AM <span class="muted">KQ_AM + sản lượng 8901</span></div><div class="body table-wrap"><table id="amTable"></table></div></div>
   </section>
@@ -1156,7 +1158,7 @@ function drawOverviewCharts(){
   if((DATA.meta&&DATA.meta.selectedUnit)==='ALL'){
     drawUnitDvsRank();
     drawUnitRiskRank('unitRiskRankChart');
-    ['CQS','ATTT','YTS','GDS','QTDN'].forEach(k=>drawOverviewUnitMetricCombo('metric'+k+'Chart',k));
+    ['CQS','ATTT','YTS','GDS','QTDN'].forEach(k=>drawOverviewUnitMetricCombo('metric'+k+'Chart',k,d.elapsed));
   }
 }
 function drawMetricRevenueCombo(id,rows,planKey,actualKey){
@@ -1166,42 +1168,31 @@ function drawMetricRevenueCombo(id,rows,planKey,actualKey){
   const o=opt();o.seriesType='bars';o.series={1:{type:'line',lineWidth:2.5,pointSize:5}};o.legend={position:'bottom',textStyle:{fontSize:9}};o.chartArea={left:64,top:28,width:'86%',height:'70%'};o.hAxis={textStyle:{fontSize:9},slantedText:false};o.vAxis={title:'Triệu đồng',titleTextStyle:{fontSize:9},minValue:0,textStyle:{fontSize:9}};o.annotations={alwaysOutside:true,textStyle:{fontSize:8,bold:true,color:'#1A1A2E'}};
   new google.visualization.ComboChart(byId(id)).draw(dt,o);
 }
-function drawOverviewUnitMetricCombo(id,key){
+function drawOverviewUnitMetricCombo(id,key,elapsed){
+  // Doi tu bieu do 2 truc (tien thang vs tien luy ke, khac don vi/ty le) sang 1 truc %TLHT
+  // + duong nguong nhip thoi gian + to mau theo trang thai - de so sanh va nhin diem xau hon.
   const el=byId(id);if(!el)return;
+  elapsed=Number(elapsed||0);
   const rows=((DATA.overview&&DATA.overview.units)||[]).filter(x=>x&&x.unit);
   const dt=new google.visualization.DataTable();
   dt.addColumn('string','Đơn vị');
-  dt.addColumn('number','TH tháng');
-  dt.addColumn({type:'string',role:'annotation'});
-  dt.addColumn('number','KH tháng');
-  dt.addColumn('number','TH lũy kế');
-  dt.addColumn({type:'string',role:'annotation'});
-  dt.addColumn('number','KH lũy kế');
+  dt.addColumn('number','TLHT tháng (%)');
+  dt.addColumn({type:'string',role:'style'});
+  dt.addColumn('number','TLHT lũy kế (%)');
+  dt.addColumn({type:'string',role:'style'});
+  dt.addColumn('number','Nhịp thời gian (%)');
   rows.forEach(x=>{
-    const actual=Number(x[key+'_actual']||0), plan=Number(x[key+'_plan']||0);
-    const actualYtd=Number(x[key+'_actualYtd']||0), planYtd=Number(x[key+'_planYtd']||0);
-    dt.addRow([
-      x.unit,
-      actual, actual?num(actual,1):null, plan,
-      actualYtd, actualYtd?num(actualYtd,1):null, planYtd
-    ]);
+    const ach=Number(x[key]||0), achYtd=Number(x[key+'_achievementYtd']||0);
+    dt.addRow([x.unit, ach*100, statusColor(ach,elapsed), achYtd*100, statusColor(achYtd,1), elapsed*100]);
   });
   const o=opt();
   o.seriesType='bars';
-  o.series={
-    0:{type:'bars',targetAxisIndex:0,color:'#0066B3'},
-    1:{type:'line',targetAxisIndex:0,lineWidth:2.2,pointSize:4,color:'#F7941E'},
-    2:{type:'bars',targetAxisIndex:1,color:'#00A651'},
-    3:{type:'line',targetAxisIndex:1,lineWidth:2.2,pointSize:4,color:'#8B5CF6'}
-  };
-  o.legend={position:'top',maxLines:2,textStyle:{fontSize:9,color:'#6B7280'}};
-  o.chartArea={left:54,top:50,width:'84%',height:'60%'};
-  o.hAxis={slantedText:true,slantedTextAngle:32,textStyle:{fontSize:10,color:'#6B7280'}};
-  o.vAxes={
-    0:{title:'Tháng (tr.đ)',minValue:0,titleTextStyle:{fontSize:9,color:'#6B7280'},textStyle:{fontSize:8,color:'#6B7280'}},
-    1:{title:'Lũy kế (tr.đ)',minValue:0,titleTextStyle:{fontSize:9,color:'#6B7280'},textStyle:{fontSize:8,color:'#6B7280'}}
-  };
-  o.annotations={alwaysOutside:true,textStyle:{fontSize:9,bold:true,color:'#1A1A2E'}};
+  o.series={2:{type:'line',lineWidth:2,pointSize:0,color:'#94A3B8',lineDashStyle:[4,4]}};
+  o.focusTarget='category';
+  o.legend={position:'top',maxLines:1,textStyle:{fontSize:9,color:'#6B7280'}};
+  o.chartArea={left:42,top:36,width:'92%',height:'66%'};
+  o.hAxis={slantedText:true,slantedTextAngle:32,textStyle:{fontSize:9,color:'#6B7280'}};
+  o.vAxis={title:'TLHT (%)',minValue:0,titleTextStyle:{fontSize:9,color:'#6B7280'},textStyle:{fontSize:8,color:'#6B7280'}};
   new google.visualization.ComboChart(el).draw(dt,o);
 }
 
@@ -1285,15 +1276,30 @@ function drawB2ACharts(){
 }
 
 function drawAMCharts(){
-  let a=[['Nhóm','AM']].concat(DATA.am.bands.map(x=>[x.band,x.count]));
-  let o=opt();o.pieHole=.43;o.chartArea={left:10,top:15,width:'95%',height:'80%'};
-  new google.visualization.PieChart(byId('amBandChart')).draw(google.visualization.arrayToDataTable(a),o);
-  a=[['AM','Doanh thu']].concat(DATA.am.rows.slice(0,10).reverse().map(x=>[x.name,x.revenueTotal]));
-  o=opt();o.legend={position:'none'};o.chartArea={left:155,top:18,width:'67%',height:'80%'};o.vAxis={textStyle:{fontSize:9.5}};
-  new google.visualization.BarChart(byId('amRevenueChart')).draw(google.visualization.arrayToDataTable(a),o);
-  a=[['Đơn vị','DT BQ/AM','GD BQ/AM']].concat(DATA.am.units.map(x=>[x.unit,x.avgRevenue/1e6,x.avgTransactions]));
-  o=opt();o.seriesType='bars';o.series={1:{type:'line',targetAxisIndex:1}};o.vAxes={0:{title:'Tr.đ/AM'},1:{title:'GD/AM'}};
-  new google.visualization.ComboChart(byId('amUnitChart')).draw(google.visualization.arrayToDataTable(a),o);
+  // To mau theo nguong doanh thu (giong revenueBand() phia server) de nhin ra nhom/AM/don vi yeu ngay.
+  const revBandColor=(v)=>v<=0?'#d74949':v<5000000?'#d74949':v<15000000?'#b77712':'#158457';
+  const bandColor={'Chưa có DT':'#d74949','< 5 triệu':'#d74949','5–10 triệu':'#b77712','10–15 triệu':'#b77712','≥ 15 triệu':'#158457'};
+
+  // Phan tang DT AM: doi tu Pie sang Bar (de so sanh so luong chinh xac hon, mau canh bao nhom xau).
+  let dt=google.visualization.arrayToDataTable([['Nhóm','Số AM',{role:'style'},{role:'annotation'}],...DATA.am.bands.map(x=>[x.band,x.count,bandColor[x.band]||'#0066B3',String(x.count)])]);
+  let o=opt();o.legend={position:'none'};o.chartArea={left:95,top:10,width:'80%',height:'86%'};o.hAxis={minValue:0,textStyle:{fontSize:9}};o.vAxis={textStyle:{fontSize:10}};o.annotations={alwaysOutside:true,textStyle:{fontSize:9,bold:true}};
+  new google.visualization.BarChart(byId('amBandChart')).draw(dt,o);
+
+  // Top 10 AM theo doanh thu, to mau theo muc danh gia thay vi mau don sac.
+  const top10=DATA.am.rows.slice(0,10).reverse();
+  dt=google.visualization.arrayToDataTable([['AM','Doanh thu',{role:'style'}],...top10.map(x=>[x.name,x.revenueTotal,revBandColor(x.revenueTotal)])]);
+  o=opt();o.legend={position:'none'};o.chartArea={left:155,top:10,width:'67%',height:'88%'};o.vAxis={textStyle:{fontSize:9.5}};
+  new google.visualization.BarChart(byId('amRevenueChart')).draw(dt,o);
+
+  // Tach bieu do 2 truc cu (tien + so GD khac don vi) thanh 2 bieu do 1 truc rieng, de doc dung nghia hon.
+  const units=DATA.am.units||[];
+  dt=google.visualization.arrayToDataTable([['Đơn vị','DT BQ/AM (tr.đ)',{role:'style'}],...units.map(x=>[x.unit,x.avgRevenue/1e6,revBandColor(x.avgRevenue)])]);
+  o=opt();o.legend={position:'none'};o.chartArea={left:105,top:10,width:'80%',height:'88%'};o.hAxis={minValue:0,textStyle:{fontSize:9}};o.vAxis={textStyle:{fontSize:9.5}};
+  new google.visualization.BarChart(byId('amUnitRevenueChart')).draw(dt,o);
+
+  dt=google.visualization.arrayToDataTable([['Đơn vị','GD BQ/AM'],...units.map(x=>[x.unit,x.avgTransactions])]);
+  o=opt();o.legend={position:'none'};o.colors=['#00A651'];o.chartArea={left:105,top:10,width:'80%',height:'88%'};o.hAxis={minValue:0,textStyle:{fontSize:9}};o.vAxis={textStyle:{fontSize:9.5}};
+  new google.visualization.BarChart(byId('amUnitTxChart')).draw(dt,o);
 }
 function draw8901Charts(){
   const d=D8901;if(!d)return;
