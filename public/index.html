@@ -80,8 +80,8 @@ button:disabled{cursor:wait;opacity:.55}
 .head{min-height:42px;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text);font-size:12.5px;font-weight:800}
 .head .muted{font-weight:600;font-size:10.5px;color:var(--text-faint);text-transform:none}
 .body{padding:12px 14px}
-.compact-card .body{padding:8px 10px}
-.compact-card th,.compact-card td{padding:6px 8px;font-size:11.5px}
+.compact-card .body{padding:6px 8px}
+.compact-card th,.compact-card td{padding:4px 7px;font-size:11px}
 
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
@@ -112,16 +112,19 @@ button:disabled{cursor:wait;opacity:.55}
 .metric-panel{min-height:40px}
 
 /* ===== Bullet-bar ranking list (thay the hau het cac bieu do cot xep hang) ===== */
-.bullet-list{display:flex;flex-direction:column;gap:7px;padding:12px 14px}
-.bullet-row{display:grid;grid-template-columns:116px 1fr 64px;align-items:center;gap:9px}
-.bullet-row .b-label{font-size:11.5px;color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bullet-row .b-track{position:relative;height:16px;background:#eef1f5;border-radius:5px;overflow:visible}
+.bullet-list{display:flex;flex-direction:column;gap:2px;padding:10px 14px}
+.bullet-row{display:grid;grid-template-columns:128px 1fr 108px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f4f6f8}
+.bullet-row:last-child{border-bottom:0}
+.bullet-row .b-label{font-size:12.5px;color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bullet-row .b-track{position:relative;height:20px;background:#eef1f5;border-radius:5px;overflow:visible}
 .bullet-row .b-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--brand);transition:width .25s ease}
 .bullet-row .b-fill.good{background:var(--good)}
 .bullet-row .b-fill.warn{background:var(--warn)}
 .bullet-row .b-fill.bad{background:var(--bad)}
-.bullet-row .b-target{position:absolute;top:-2px;bottom:-2px;width:2px;background:#1f2937;opacity:.55}
-.bullet-row .b-val{font-size:11.5px;font-weight:800;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.bullet-row .b-target{position:absolute;top:-3px;bottom:-3px;width:3px;background:#1f2937;opacity:.65;border-radius:2px}
+.bullet-row .b-val{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.25}
+.bullet-row .b-val .big{display:block;font-size:14.5px;font-weight:800}
+.bullet-row .b-val .sub{display:block;font-size:10px;font-weight:600;color:var(--text-muted);margin-top:1px}
 .bullet-legend{display:flex;gap:14px;padding:0 14px 10px;font-size:10px;color:var(--text-muted)}
 .bullet-legend span{display:inline-flex;align-items:center;gap:5px}
 .bullet-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
@@ -134,12 +137,12 @@ button:disabled{cursor:wait;opacity:.55}
 .service-bar-row .val{width:76px;text-align:right;font-size:11.5px;font-weight:800;color:var(--text);flex-shrink:0}
 
 /* ===== Tables ===== */
-.table-wrap{overflow:auto;max-height:460px;border:1px solid var(--border);border-radius:var(--radius)}
-.table-wrap.compact-table{max-height:330px}
-.table-wrap.mini-table{max-height:270px}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
-th{position:sticky;top:0;background:#f8fafc;color:var(--text-muted);padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;z-index:2;font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
-td{padding:8px 11px;border-bottom:1px solid #f1f4f8;white-space:nowrap;background:#fff;font-size:12px}
+.table-wrap{overflow:auto;max-height:400px;border:1px solid var(--border);border-radius:var(--radius)}
+.table-wrap.compact-table{max-height:300px}
+.table-wrap.mini-table{max-height:230px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:11.5px}
+th{position:sticky;top:0;background:#f8fafc;color:var(--text-muted);padding:6px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;z-index:2;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.3px}
+td{padding:5px 9px;border-bottom:1px solid #f1f4f8;white-space:nowrap;background:#fff;font-size:11.5px}
 tr:last-child td{border-bottom:0}
 tr:hover td{background:#f8fafc}
 .num{text-align:right;font-variant-numeric:tabular-nums}
@@ -229,7 +232,7 @@ tr:hover td{background:#f8fafc}
   .sidebar-filters .filter-field{flex:1;min-width:140px}
   .topbar,.content{padding-left:14px;padding-right:14px}
   .kpis,.kpis.four,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bullet-row{grid-template-columns:90px 1fr 54px}
+  .bullet-row{grid-template-columns:96px 1fr 84px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.sidebar,.loading,#appError{display:none!important}.app-shell{display:block}.panel{break-inside:avoid}.card{box-shadow:none}.table-wrap{max-height:none!important;overflow:visible}}
@@ -1315,7 +1318,7 @@ function drawOverviewUnitMetricCombo(id,key,elapsed){
   const el=byId(id);if(!el)return;
   elapsed=Number(elapsed||0);
   const rows=((DATA.overview&&DATA.overview.units)||[]).filter(x=>x&&x.unit).slice().sort((a,b)=>Number(a[key]||0)-Number(b[key]||0));
-  el.innerHTML=bulletList(rows.map(x=>bulletPctRow(x.unit,Number(x[key]||0),elapsed,pct(x[key])+' · LK '+pct(x[key+'_achievementYtd']))));
+  el.innerHTML=bulletList(rows.map(x=>bulletPctRow(x.unit,Number(x[key]||0),elapsed,null,'LK '+pct(x[key+'_achievementYtd']))));
 }
 function drawOverviewGroupRank(groups){
   const el=byId('overviewGroupRankChart');if(!el)return;
@@ -1326,7 +1329,7 @@ function drawUnitDvsRank(){
   const rows=((DATA.overview&&DATA.overview.units)||[]).slice().sort((a,b)=>Number(a.DVS||0)-Number(b.DVS||0));
   const el=byId('unitDvsRankChart');if(!el)return;
   const elapsed=Number((DATA.overview&&DATA.overview.elapsed)||0);
-  el.innerHTML=bulletList(rows.map(x=>bulletPctRow(x.unit,Number(x.DVS||0),elapsed,pct(x.DVS)+' · LK '+pct(x.DVS_achievementYtd))));
+  el.innerHTML=bulletList(rows.map(x=>bulletPctRow(x.unit,Number(x.DVS||0),elapsed,null,'LK '+pct(x.DVS_achievementYtd))));
 }
 function drawUnitRiskRank(id){
   const rows=((DATA.alerts&&DATA.alerts.unitTable)||[]).slice().sort((a,b)=>Number(b.score||0)-Number(a.score||0));
@@ -1488,27 +1491,31 @@ function bulletList(rowsHtml){
   return `<div class="bullet-list">${rowsHtml.join('')}</div>`;
 }
 /** Dung cho cac chi so dang ty le (TLHT 0..N+), co moc tham chieu (nhip thoi gian/elapsed hoac 1). */
-function bulletPctRow(label, ratio, thresholdRatio, valueText, clsOverride){
+function bulletPctRow(label, ratio, thresholdRatio, bigText, subText, clsOverride){
   ratio=Number(ratio||0);
   const cls = clsOverride!=null ? clsOverride : (ratio>=1?'good':(thresholdRatio!=null?(ratio>=thresholdRatio?'':(ratio<thresholdRatio-0.1?'bad':'warn')):(ratio<=0?'bad':'warn')));
   const widthPct=Math.max(2,Math.min(100,ratio*100));
   const targetPct=(thresholdRatio!=null)?Math.max(0,Math.min(100,thresholdRatio*100)):null;
+  const big=bigText!=null?bigText:pct(ratio);
   return `<div class="bullet-row">
     <div class="b-label" title="${esc(label)}">${esc(label)}</div>
     <div class="b-track"><div class="b-fill ${cls}" style="width:${widthPct}%"></div>${targetPct!=null?`<div class="b-target" style="left:${targetPct}%"></div>`:''}</div>
-    <div class="b-val">${valueText!=null?valueText:pct(ratio)}</div>
+    <div class="b-val"><span class="big">${big}</span>${subText?`<span class="sub">${esc(subText)}</span>`:''}</div>
   </div>`;
 }
-/** Dung cho gia tri tuyet doi (tien, so dem, diem), co moc tham chieu tuy chon (vd ke hoach). */
-function bulletValueRow(label, value, target, maxScale, valueText, clsOverride){
+/** Dung cho gia tri tuyet doi (tien, so dem, diem). Neu co "target", so to hien thi la %TH/KH, so goc lui xuong dong nho. */
+function bulletValueRow(label, value, target, maxScale, rawText, clsOverride){
   value=Number(value||0);
   const widthPct=maxScale>0?Math.max(2,Math.min(100,value/maxScale*100)):0;
   const targetPct=(target!=null&&maxScale>0)?Math.max(0,Math.min(100,Number(target)/maxScale*100)):null;
-  const cls=clsOverride!=null?clsOverride:(target!=null?(value>=target?'good':(value>=target*0.85?'warn':'bad')):'');
+  const ratio=(target!=null&&Number(target)>0)?value/Number(target):null;
+  const cls=clsOverride!=null?clsOverride:(ratio!=null?(ratio>=1?'good':(ratio>=0.85?'warn':'bad')):'');
+  const big=ratio!=null?pct(ratio):rawText;
+  const sub=ratio!=null?rawText:'';
   return `<div class="bullet-row">
     <div class="b-label" title="${esc(label)}">${esc(label)}</div>
     <div class="b-track"><div class="b-fill ${cls}" style="width:${widthPct}%"></div>${targetPct!=null?`<div class="b-target" style="left:${targetPct}%"></div>`:''}</div>
-    <div class="b-val">${valueText}</div>
+    <div class="b-val"><span class="big">${big}</span>${sub?`<span class="sub">${sub}</span>`:''}</div>
   </div>`;
 }
 function metricPct(v,elapsed){if(v===undefined||v===null)return'—';const cls=v>=1?'good':v>=elapsed?'info':v<elapsed-.1?'bad':'warn';return `<span class="status ${cls}">${pct(v)}</span>`}
