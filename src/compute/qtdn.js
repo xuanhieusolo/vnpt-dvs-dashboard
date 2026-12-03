@@ -68,8 +68,25 @@ async function buildQTDN(reader, refDate) {
     elapsed: monthElapsed(refDate),
     revenueRows: sortUnits(revenueRows),
     ops: opsUnique,
-    totals: totalsUnique
+    totals: totalsUnique,
+    productNarrative: extractNarrative(v)
   };
+}
+
+/**
+ * Sheet QTDN co san 1 "Bao cao PTM theo dich vu" tu dong (van ban nhieu dong trong 1 o) voi nhan xet
+ * va khuyen nghi da duoc kiem chung boi nghiep vu - chi trich xuat nguyen van de hien thi, KHONG tu
+ * tinh toan lai tu cac bang so lieu san pham (vd VNPT CA/SmartCA/BHXH...) vi cau truc cac khoi so lap
+ * lai nhieu lan va chua the xac dinh chac chan y nghia tung khoi neu khong co xac nhan nghiep vu.
+ */
+function extractNarrative(v) {
+  if (!v) return '';
+  for (const row of v) {
+    for (const cell of row) {
+      if (typeof cell === 'string' && cell.includes('BÁO CÁO PTM THEO DỊCH VỤ')) return cell.trim();
+    }
+  }
+  return '';
 }
 
 module.exports = { buildQTDN, sumNestedMetric };

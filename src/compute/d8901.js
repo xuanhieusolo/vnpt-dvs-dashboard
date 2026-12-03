@@ -103,6 +103,37 @@ function buildDaily(rows, fromDate, toDate) {
   return arr;
 }
 
+// Tang truong hang ngay theo mang (LOAIDHKD) - noi bat QTDN va GDS theo yeu cau, gop phan con lai vao "Khac".
+const DAILY_SEGMENT_HIGHLIGHT = ['QTDN', 'GDS', 'CQS', 'YTS'];
+function buildDailyBySegment(rows, fromDate, toDate) {
+  const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  const finish = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+  const dayKeys = [];
+  for (let d = new Date(start); d <= finish; d.setDate(d.getDate() + 1)) dayKeys.push(isoDate(d));
+
+  const segLabel = (seg) => DAILY_SEGMENT_HIGHLIGHT.includes(seg) ? seg : 'Khác';
+  const byDaySeg = {};
+  rows.forEach(r => {
+    const k = isoDate(r.date);
+    const seg = segLabel(r.segment || 'Khác');
+    byDaySeg[k] = byDaySeg[k] || {};
+    byDaySeg[k][seg] = (byDaySeg[k][seg] || 0) + 1;
+  });
+
+  const segments = DAILY_SEGMENT_HIGHLIGHT.concat(['Khác']);
+  const series = {};
+  segments.forEach(seg => { series[seg] = dayKeys.map(k => (byDaySeg[k] || {})[seg] || 0); });
+
+  // Tang truong ngay gan nhat so voi ngay lien truoc (tren tong tat ca mang).
+  const totalPerDay = dayKeys.map(k => segments.reduce((s, seg) => s + ((byDaySeg[k] || {})[seg] || 0), 0));
+  const lastIdx = totalPerDay.length - 1;
+  const today = totalPerDay[lastIdx] || 0;
+  const yesterday = lastIdx > 0 ? totalPerDay[lastIdx - 1] : null;
+  const dayGrowth = (yesterday !== null && yesterday > 0) ? (today - yesterday) / yesterday : null;
+
+  return { days: dayKeys, segments, series, dayGrowth, todayTotal: today, yesterdayTotal: yesterday };
+}
+
 function buildUnits(rows, refDate, unitFilter) {
   const g = groupBy(rows, r => r.unit || 'Khác'), today = isoDate(refDate);
   const out = [];
@@ -180,6 +211,15 @@ function build8901Dashboard(allRows, maxDate, filters) {
   const elapsed = monthElapsed(refDate);
 
   const daily = buildDaily(rows, from || new Date(refDate.getFullYear(), refDate.getMonth(), 1), to || refDate);
+  // Tang truong theo mang: chi loc theo don vi/ngay, KHONG loc theo mang/dich vu/loai, de thay duoc
+  // tat ca cac mang canh nhau du dang chon bo loc Mang/Dich vu nao o giao dien.
+  const rowsForSegmentTrend = allRows.filter(r => {
+    if (from && r.date < from) return false;
+    if (to && r.date > to) return false;
+    if (f.unit !== 'ALL' && r.unit !== f.unit) return false;
+    return true;
+  });
+  const dailyBySegment = buildDailyBySegment(rowsForSegmentTrend, from || new Date(refDate.getFullYear(), refDate.getMonth(), 1), to || refDate);
   const units = buildUnits(rows, refDate, f.unit);
   const segments = buildSegments(rows);
   const services = buildServices(rows);
@@ -211,7 +251,7 @@ function build8901Dashboard(allRows, maxDate, filters) {
       activeUnits: uniqueCount(rows.map(r => r.unit).filter(Boolean)),
       activeEmployees: uniqueCount(rows.map(r => r.employee).filter(Boolean))
     },
-    daily, units, segments, services, employees, heatmap, details
+    daily, dailyBySegment, units, segments, services, employees, heatmap, details
   };
 }
 

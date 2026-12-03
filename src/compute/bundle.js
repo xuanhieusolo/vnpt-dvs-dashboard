@@ -9,6 +9,7 @@ const { buildB2A } = require('./b2a');
 const { buildAMProductivity } = require('./am');
 const { get8901Base, build8901Dashboard } = require('./d8901');
 const { buildExecutiveAlerts } = require('./alerts');
+const { buildGdsServiceBreakdown } = require('./gds');
 
 function qtdnTotalsFromFiltered(revenueRows, ops) {
   const pm = sumBy(revenueRows, 'planMonth'), am = sumBy(revenueRows, 'actualMonth');
@@ -73,6 +74,8 @@ function applyGlobalUnitFilter(base, unitFilter, base8901) {
   out.am.bands = amBandsFromRows(out.am.rows);
   out.am.totals = amTotalsFromRows(out.am.rows);
 
+  if (out.gds) out.gds.units = (base.gds.units || []).filter(x => x.unit === unitFilter);
+
   if (base8901) out.d8901 = build8901Dashboard(base8901.rows, base8901.maxDate || new Date(), { unit: unitFilter });
   else {
     out.d8901.units = (base.d8901.units || []).filter(x => x.unit === unitFilter);
@@ -110,6 +113,7 @@ async function getDashboardBundle(unitFilter, month) {
   const am = await buildAMProductivity(reader, base8901, refDate);
   const d8901 = build8901Dashboard(base8901.rows, refDate, {});
   const alerts = buildExecutiveAlerts(overview, qtdn, b2a, am, d8901, refDate);
+  const gds = await buildGdsServiceBreakdown(reader);
 
   const result = {
     meta: {
@@ -124,7 +128,7 @@ async function getDashboardBundle(unitFilter, month) {
       dataSourceOk: src.status === 'OK',
       availableMonths: sources.availableMonthsList()
     },
-    overview, qtdn, b2a, am, d8901, alerts
+    overview, qtdn, b2a, am, d8901, alerts, gds
   };
 
   cache.put(cacheKey, result, CACHE_SECONDS);
