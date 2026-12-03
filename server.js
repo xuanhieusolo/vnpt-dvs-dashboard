@@ -65,12 +65,35 @@ app.get('/api/diag/bundle', async (req, res) => {
       getDashboardBundle('ALL', req.query.month),
       new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT_' + timeoutMs + 'ms')), timeoutMs))
     ]);
-    res.json({
+    const base = {
       ok: true, tookMs: Date.now() - started,
       sourcesConfigured: sourceList.length,
       resolvedMonth: result.meta.dataMonth, dataMonthLabel: result.meta.dataMonthLabel,
       maxDataDate: result.meta.maxDataDate, sourceRows8901: result.meta.sourceRows8901
-    });
+    };
+    // ?detail=1: them so lieu TONG HOP (khong ten KH/NV/MST) de nghien cuu cau truc du lieu that.
+    if (req.query.detail) {
+      base.detail = {
+        overviewMetrics: result.overview.metrics,
+        overviewUnits: (result.overview.units || []).map(u => ({
+          unit: u.unit, DVS: u.DVS, CQS: u.CQS, ATTT: u.ATTT, YTS: u.YTS, GDS: u.GDS, QTDN: u.QTDN,
+          belowPaceCount: u.belowPaceCount, DVS_achievementYtd: u.DVS_achievementYtd
+        })),
+        qtdnTotals: result.qtdn.totals,
+        qtdnOps: (result.qtdn.ops || []).map(o => ({ unit: o.unit, renewal: o.renewal.achievement, ptm: o.ptm.achievement, hkd: o.hkd.achievement, newBiz: o.newBiz.achievement })),
+        b2aTotals: result.b2a.totals,
+        b2aUnits: (result.b2a.units || []).map(u => ({ unit: u.unit, totalApproach: u.totalApproach, existingAch: u.existing.achievement, potentialAch: u.potential.achievement })),
+        amTotals: result.am.totals,
+        amBands: result.am.bands,
+        amUnits: result.am.units,
+        d8901Kpis: result.d8901.kpis,
+        d8901Units: (result.d8901.units || []).map(u => ({ unit: u.unit, transactions: u.transactions, todayTransactions: u.todayTransactions, trend3d: u.trend3d })),
+        alertsCategories: result.alerts.categories,
+        alertsLevelCounts: { danger: result.alerts.items.filter(x => x.level === 'danger').length, warning: result.alerts.items.filter(x => x.level === 'warning').length },
+        bottleneckTop5: (result.alerts.unitTable || []).slice(0, 5).map(x => ({ unit: x.unit, score: x.score, issues: x.issues }))
+      };
+    }
+    res.json(base);
   } catch (e) {
     res.json({
       ok: false, tookMs: Date.now() - started,
