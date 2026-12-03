@@ -30,6 +30,11 @@ const methods = {
     return sources.availableMonthsList();
   },
 
+  getMonthlyTrendSummary: async ([token]) => {
+    auth.requireAuth(token);
+    return bundle.getMonthlyTrendSummary();
+  },
+
   getMonthlySourcesAdmin: async ([token]) => {
     auth.requireAdmin(token);
     return sources.listSources();

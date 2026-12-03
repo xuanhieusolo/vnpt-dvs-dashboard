@@ -3,7 +3,8 @@ const { createReader } = require('../sheetReader');
 const { CACHE_SECONDS } = require('../config');
 const sources = require('../store/sources');
 const { normalizeUnitFilter, isoDate, formatMonthLabel, sumBy } = require('../util');
-const { buildOverview } = require('./overview');
+const { buildOverview, readPlanSheet } = require('./overview');
+const { SHEETS } = require('../config');
 const { buildQTDN, sumNestedMetric } = require('./qtdn');
 const { buildB2A } = require('./b2a');
 const { buildAMProductivity } = require('./am');
@@ -152,4 +153,29 @@ function invalidateMonth(month) {
   cache.remove('DVS_BUNDLE_' + month);
 }
 
-module.exports = { getDashboardBundle, get8901DashboardOnly, invalidateMonth };
+/**
+ * Tong hop xu huong DVS qua cac thang da cau hinh (de phuc vu "phan tich ket qua theo tung thang").
+ * Chi doc sheet DTDVS cua tung thang (nhe, khong tai toan bo bundle) - du lieu that 100%, khong suy dien.
+ */
+async function getMonthlyTrendSummary() {
+  const list = sources.listSources();
+  const results = [];
+  for (const src of list) {
+    try {
+      const reader = createReader(src.sheetId);
+      const rows = await readPlanSheet(reader, SHEETS.DVS);
+      const plan = sumBy(rows, 'planMonth'), actual = sumBy(rows, 'actualMonth');
+      const planYtd = sumBy(rows, 'planYtd'), actualYtd = sumBy(rows, 'actualYtd');
+      results.push({
+        month: src.month, label: src.label, ok: true,
+        plan, actual, achievement: plan ? actual / plan : 0,
+        planYtd, actualYtd, achievementYtd: planYtd ? actualYtd / planYtd : 0
+      });
+    } catch (e) {
+      results.push({ month: src.month, label: src.label, ok: false, error: e.message });
+    }
+  }
+  return results.sort((a, b) => String(a.month).localeCompare(String(b.month)));
+}
+
+module.exports = { getDashboardBundle, get8901DashboardOnly, invalidateMonth, getMonthlyTrendSummary };

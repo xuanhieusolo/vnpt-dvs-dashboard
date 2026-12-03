@@ -330,8 +330,9 @@ tr:hover td{background:#f8fafc}
       <div class="filter-field"><label for="fType">PTM / Gia hạn</label><select id="fType"></select></div>
       <div class="filter-field"><label for="fSegment">Mảng dịch vụ</label><select id="fSegment"></select></div>
       <div class="filter-field"><label for="fService">Dịch vụ chi tiết</label><select id="fService"></select></div>
+      <div class="filter-field"><label for="fEmployee">Nhân viên</label><select id="fEmployee"></select></div>
       <button class="primary-btn" onclick="applyDashboardFilters()">Áp dụng bộ lọc</button>
-      <div class="section-note" style="flex-basis:100%">Bộ lọc ngày/loại/mảng/dịch vụ chỉ áp dụng cho tab "Nhịp bán hàng DVS"; Tháng dữ liệu và Đơn vị ở thanh bên trái áp dụng cho toàn bộ dashboard.</div>
+      <div class="section-note" style="flex-basis:100%">Bộ lọc ngày/loại/mảng/dịch vụ/nhân viên chỉ áp dụng cho tab "Nhịp bán hàng DVS"; Tháng dữ liệu và Đơn vị ở thanh bên trái áp dụng cho toàn bộ dashboard.</div>
     </div>
   </div>
 
@@ -399,6 +400,8 @@ tr:hover td{background:#f8fafc}
         <div class="card"><div class="head">Đơn vị dẫn đầu GDS theo dịch vụ <span class="muted">Tổng doanh thu dịch vụ/đơn vị</span></div><div class="body table-wrap compact-table"><table id="gdsUnitTable"></table></div></div>
       </div>
     </div>
+    <div class="section-title" style="margin-top:12px"><div><h2>Xu hướng DVS theo tháng</h2><div class="desc">So sánh kế hoạch/thực hiện DVS giữa các tháng đã cấu hình nguồn dữ liệu.</div></div></div>
+    <div class="card"><div class="body table-wrap compact-table"><table id="monthlyTrendTable"></table></div></div>
   </section>
 
 
@@ -737,7 +740,7 @@ function applyDashboardFilters(){
   loading(true);
   const gu=val('globalUnit')||'ALL';
   const gm=val('globalMonth')||'';
-  const f={fromDate:val('fFrom'),toDate:val('fTo'),unit:gu,segment:val('fSegment')||'ALL',service:val('fService')||'ALL',type:val('fType')||'ALL',month:gm};
+  const f={fromDate:val('fFrom'),toDate:val('fTo'),unit:gu,segment:val('fSegment')||'ALL',service:val('fService')||'ALL',type:val('fType')||'ALL',employee:val('fEmployee')||'ALL',month:gm};
   google.script.run.withSuccessHandler(d=>{
     DATA=d;setupGlobalUnit(d.meta.units||[],d.meta.selectedUnit||gu);setupGlobalMonth(d.meta.availableMonths||[],d.meta.dataMonth);
     document.getElementById('dateBadge').textContent='Dữ liệu đến '+dateVN(d.meta.maxDataDate);
@@ -747,7 +750,7 @@ function applyDashboardFilters(){
 }
 function reload8901(){
   loading(true);
-  const f={fromDate:val('fFrom'),toDate:val('fTo'),unit:val('globalUnit'),segment:val('fSegment'),service:val('fService'),type:val('fType'),month:val('globalMonth')};
+  const f={fromDate:val('fFrom'),toDate:val('fTo'),unit:val('globalUnit'),segment:val('fSegment'),service:val('fService'),type:val('fType'),employee:val('fEmployee'),month:val('globalMonth')};
   google.script.run.withSuccessHandler(d=>{D8901=d;init8901Filters(d,true);render8901();draw8901Charts();loading(false)}).withFailureHandler(fail).get8901DashboardV2(AUTH_TOKEN,f);
 }
 function fail(e){loading(false);const msg=(e&&e.message)||String(e||'');if(/Phiên đăng nhập/i.test(msg)){clearAuth();showLogin();byId('loginError').textContent=msg;return;}byId('appErrorText').textContent='Không tải được dữ liệu: '+msg;byId('appError').classList.remove('hidden')}
@@ -992,16 +995,24 @@ function renderExec(){
   if(!DATA||!DATA.overview) return;
   const {rows,elapsed}=buildExecMatrix();
   const sorted=rows.slice().sort((a,b)=>b.avg-a.avg);
-  const worst=rows.slice().sort((a,b)=>a.avg-b.avg)[0]||{};
-  const totalSlots=EXEC_METRIC_COLS.length*rows.length;
+  const worst=sorted[sorted.length-1]||{};
+  const best=sorted[0]||{};
   const okSlots=rows.reduce((s,r)=>s+(r.tracked-r.below),0);
   const trackedSlots=rows.reduce((s,r)=>s+r.tracked,0);
-  const dvsYtd=((DATA.overview.metrics||[]).find(x=>x.key==='DVS')||{}).achievementYtd||0;
+  const dvsMetric=((DATA.overview.metrics||[]).find(x=>x.key==='DVS'))||{};
+  const metricsAll=(DATA.overview.metrics||[]).filter(Boolean);
+  const achievedCount=metricsAll.filter(m=>Number(m.achievement||0)>=elapsed).length;
+  const notAchievedCount=metricsAll.length-achievedCount;
+  const dayGrowth=(D8901&&D8901.dailyBySegment)?D8901.dailyBySegment.dayGrowth:null;
   byId('execKpis').innerHTML=[
-    ['Điểm TB toàn tỉnh',pct(rows.length?rows.reduce((s,r)=>s+r.avg,0)/rows.length:0),'Trung bình tất cả hạng mục','Tất cả đơn vị'],
-    ['Tỷ lệ hạng mục đạt nhịp',pct(trackedSlots?okSlots/trackedSlots:0),okSlots+'/'+trackedSlots+' lượt đơn vị × hạng mục',''],
-    ['Đơn vị cần quan tâm nhất',esc(worst.unit||'—'),'Điểm TB '+pct(worst.avg||0),''],
-    ['DT DVS lũy kế toàn tỉnh',pct(dvsYtd),'So với kế hoạch năm','']
+    ['Tổng kế hoạch DVS tháng',num(dvsMetric.plan,0)+' tr.đ','Kế hoạch tháng hiện tại',''],
+    ['Tổng thực hiện DVS tháng',num(dvsMetric.actual,1)+' tr.đ','Lũy kế: '+num(dvsMetric.actualYtd,1)+' tr.đ',''],
+    ['Tỷ lệ hoàn thành KH',pct(dvsMetric.achievement),'So nhịp thời gian '+pct(elapsed)+' '+(trendBadge((dvsMetric.achievement||0)-elapsed)||''),''],
+    ['Tăng trưởng so hôm trước',dayGrowth==null?'—':signedPct(dayGrowth),'Theo sản lượng 8901 ngày gần nhất',''],
+    ['Chỉ tiêu đạt kế hoạch',int(achievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu đạt/vượt nhịp tháng',''],
+    ['Chỉ tiêu chưa đạt kế hoạch',int(notAchievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu dưới nhịp tháng',''],
+    ['Đơn vị kết quả tốt nhất',esc(best.unit||'—'),'Điểm TB tất cả hạng mục: '+pct(best.avg||0),''],
+    ['Đơn vị cần tập trung điều hành',esc(worst.unit||'—'),'Điểm TB tất cả hạng mục: '+pct(worst.avg||0),'']
   ].map(x=>kpi(x[0],x[1],x[2],x[3])).join('');
 
   byId('execMatrixTable').innerHTML='<thead><tr><th>Đơn vị</th>'+EXEC_METRIC_COLS.map(c=>`<th class="center">${esc(c[1])}</th>`).join('')+'<th class="num">Điểm TB</th><th class="num">Dưới nhịp</th></tr></thead><tbody>'+
@@ -1032,7 +1043,12 @@ function renderOverview(){
   const groups=m.filter(x=>x.key!=='DVS');
   const rankMonth={}; groups.slice().sort((a,b)=>Number(b.achievement||0)-Number(a.achievement||0)).forEach((x,i)=>rankMonth[x.key]=i+1);
   const rankYtd={}; groups.slice().sort((a,b)=>Number(b.achievementYtd||0)-Number(a.achievementYtd||0)).forEach((x,i)=>rankYtd[x.key]=i+1);
-  byId('overviewMetricTable').innerHTML='<thead><tr><th>Mảng</th><th class="num">TH tháng</th><th class="num">KH tháng</th><th class="num">TLHT tháng</th><th class="center">XH tháng</th><th class="num">TH lũy kế</th><th class="num">KH lũy kế</th><th class="num">TLHT lũy kế</th><th class="center">XH LK</th><th class="center">Đánh giá</th></tr></thead><tbody>'+groups.map(x=>`<tr><td class="strong">${esc(metricLabel(x.key,x.label))}</td><td class="num">${num(x.actual)}</td><td class="num">${num(x.plan,0)}</td><td class="num">${metricPct(x.achievement,d.elapsed)}</td><td class="center strong">${rankMonth[x.key]||'—'}</td><td class="num">${num(x.actualYtd)}</td><td class="num">${num(x.planYtd,0)}</td><td class="num">${metricPct(x.achievementYtd,1)}</td><td class="center strong">${rankYtd[x.key]||'—'}</td><td class="center">${assessmentBadge(x.achievement,x.achievementYtd,d.elapsed)}</td></tr>`).join('')+'</tbody>';
+  const totalGroupActual=groups.reduce((s,x)=>s+Number(x.actual||0),0);
+  byId('overviewMetricTable').innerHTML='<thead><tr><th>Mảng</th><th class="num">TH tháng</th><th class="num">KH tháng</th><th class="num">Còn thiếu</th><th class="num">TLHT tháng</th><th class="center">XH tháng</th><th class="num">Đóng góp</th><th class="num">TLHT lũy kế</th><th class="center">XH LK</th><th class="center">Đánh giá</th></tr></thead><tbody>'+groups.map(x=>{
+    const shortfall=Math.max(0,Number(x.plan||0)-Number(x.actual||0));
+    const contribution=totalGroupActual?Number(x.actual||0)/totalGroupActual:0;
+    return `<tr><td class="strong">${esc(metricLabel(x.key,x.label))}</td><td class="num">${num(x.actual)}</td><td class="num">${num(x.plan,0)}</td><td class="num ${shortfall>0?'':''}" style="${shortfall>0?'color:#c0392b;font-weight:800':''}">${shortfall>0?num(shortfall,0):'—'}</td><td class="num">${metricPct(x.achievement,d.elapsed)}</td><td class="center strong">${rankMonth[x.key]||'—'}</td><td class="num">${pct(contribution)}</td><td class="num">${metricPct(x.achievementYtd,1)}</td><td class="center strong">${rankYtd[x.key]||'—'}</td><td class="center">${assessmentBadge(x.achievement,x.achievementYtd,d.elapsed)}</td></tr>`;
+  }).join('')+'</tbody>';
   const isProvince=(DATA.meta&&DATA.meta.selectedUnit)==='ALL';
   byId('provinceComparison').classList.toggle('hidden',!isProvince);
   if(byId('overviewFiveMetrics')) byId('overviewFiveMetrics').classList.toggle('hidden',!isProvince);
@@ -1067,6 +1083,24 @@ function renderOverview(){
     '</tbody>';
   renderInsightBox('overviewInsight','Nhận định nhanh - Kết quả doanh thu',buildOverviewInsight());
   renderGdsAnalysis();
+  renderMonthlyTrend();
+}
+
+let MONTHLY_TREND_LOADED_AT=0;
+function renderMonthlyTrend(){
+  // Chi goi lai neu da qua 20s tu lan tai gan nhat, tranh goi API thua moi lan renderOverview().
+  if(Date.now()-MONTHLY_TREND_LOADED_AT<20000) return;
+  MONTHLY_TREND_LOADED_AT=Date.now();
+  callApi('getMonthlyTrendSummary',[AUTH_TOKEN]).then(list=>{
+    const el=byId('monthlyTrendTable'); if(!el) return;
+    if(!list||list.length<2){
+      el.innerHTML='<thead><tr><th>Tháng</th><th class="num">KH tháng</th><th class="num">TH tháng</th><th class="num">TLHT tháng</th><th class="num">TLHT lũy kế</th></tr></thead><tbody><tr><td colspan="5" class="section-note">Chỉ có '+int((list||[]).length)+' tháng được cấu hình nguồn dữ liệu — thêm các tháng khác trong tab Quản trị hệ thống để xem xu hướng qua thời gian.</td></tr></tbody>';
+      return;
+    }
+    el.innerHTML='<thead><tr><th>Tháng</th><th class="num">KH tháng</th><th class="num">TH tháng</th><th class="num">TLHT tháng</th><th class="num">TLHT lũy kế</th></tr></thead><tbody>'+
+      list.map(x=>x.ok?`<tr><td class="strong">${esc(x.label||x.month)}</td><td class="num">${num(x.plan,0)}</td><td class="num">${num(x.actual,1)}</td><td class="num">${pct(x.achievement)}</td><td class="num">${metricPct(x.achievementYtd,1)}</td></tr>`:`<tr><td class="strong">${esc(x.label||x.month)}</td><td colspan="4" class="section-note">Lỗi đọc dữ liệu: ${esc(x.error||'')}</td></tr>`).join('')+
+      '</tbody>';
+  }).catch(()=>{});
 }
 
 function renderGdsAnalysis(){
@@ -1222,8 +1256,8 @@ function init8901Filters(d,force){
   const prev={from:val('fFrom'),to:val('fTo'),segment:val('fSegment'),service:val('fService'),type:val('fType')};
   byId('fFrom').value=(d.selected&&d.selected.fromDate)||prev.from||'';
   byId('fTo').value=(d.selected&&d.selected.toDate)||prev.to||'';
-  fill('fSegment',(d.filters&&d.filters.segments)||[],'Tất cả');fill('fService',(d.filters&&d.filters.services)||[],'Tất cả');fill('fType',(d.filters&&d.filters.types)||[],'Tất cả');
-  byId('fSegment').value=(d.selected&&d.selected.segment)||'ALL';byId('fService').value=(d.selected&&d.selected.service)||'ALL';byId('fType').value=(d.selected&&d.selected.type)||'ALL';
+  fill('fSegment',(d.filters&&d.filters.segments)||[],'Tất cả');fill('fService',(d.filters&&d.filters.services)||[],'Tất cả');fill('fType',(d.filters&&d.filters.types)||[],'Tất cả');fill('fEmployee',(d.filters&&d.filters.employees)||[],'Tất cả');
+  byId('fSegment').value=(d.selected&&d.selected.segment)||'ALL';byId('fService').value=(d.selected&&d.selected.service)||'ALL';byId('fType').value=(d.selected&&d.selected.type)||'ALL';byId('fEmployee').value=(d.selected&&d.selected.employee)||'ALL';
   filtersReady=true;
 }
 function render8901(){
