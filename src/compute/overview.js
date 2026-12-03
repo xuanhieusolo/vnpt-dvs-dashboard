@@ -1,16 +1,20 @@
-const { num, clean, normalizeUnit, sumBy, sortUnits, monthElapsed } = require('../util');
+const { num, clean, normalizeUnit, isKnownUnit, sumBy, sortUnits, monthElapsed } = require('../util');
 const { OVERVIEW_METRICS } = require('../config');
 
-/** Doc 1 sheet ke hoach doanh thu (DTDVS/CQS/ATTT/YTS/GDS/QTDN) - cau truc giong v2_readPlanSheet_. */
+/**
+ * Doc 1 sheet ke hoach doanh thu (DTDVS/CQS/ATTT/YTS/GDS/QTDN) - cau truc giong v2_readPlanSheet_.
+ * CHI co 1 dong tieu de (khong phai 2 nhu gia dinh ban dau) - loc theo dung danh sach don vi hop le
+ * thay vi doan vi tri dong, de khong bi lech/rot don vi khi bo cuc sheet thay doi.
+ */
 async function readPlanSheet(reader, sheetName) {
   const v = await reader.getRows(sheetName);
-  if (!v || v.length < 3) return [];
+  if (!v || v.length < 2) return [];
   const last = Math.min(v.length, 100);
   const out = [];
-  for (let i = 2; i < last; i++) {
+  for (let i = 1; i < last; i++) {
     const row = v[i] || [];
     const unit = normalizeUnit(row[0]);
-    if (!unit || /tổng|toàn tỉnh/i.test(unit)) continue;
+    if (!isKnownUnit(unit)) continue;
     const planMonth = num(row[2]);
     const planYtd = num(row[3]);
     const planYear = num(row[4]);

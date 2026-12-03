@@ -1,4 +1,4 @@
-const { num, normalizeUnit, sumBy, sortUnits, monthElapsed, colIdx } = require('../util');
+const { num, normalizeUnit, isKnownUnit, sumBy, sortUnits, monthElapsed, colIdx } = require('../util');
 const { SHEETS } = require('../config');
 const { readPlanSheet } = require('./overview');
 
@@ -12,18 +12,19 @@ function sumNestedMetric(rows, key) {
 async function buildQTDN(reader, refDate) {
   const revenueRows = await readPlanSheet(reader, SHEETS.QTDN);
   const v = await reader.getRows(SHEETS.QTDN);
-  // Block KPI QTDN tong hop chi nam o dong 3-16 (1-based) = index 2..15.
-  const firstIdx = 2, lastIdx = Math.min((v || []).length - 1, 15);
+  // Block KPI QTDN tong hop: chi 1 dong tieu de, sau do la cac dong don vi roi den dong tong hop/KXD -
+  // loc theo dung danh sach don vi hop le thay vi doan vi tri dong (dong tong hop co the ghi "KXĐ"
+  // o cot don vi thay vi "Tổng"/"Toàn tỉnh" nen khong the chi loai theo tu khoa).
   const ops = [];
-  if (v && lastIdx >= firstIdx) {
+  if (v && v.length > 1) {
     const N = colIdx('N'), O = colIdx('O'), P = colIdx('P'), Q = colIdx('Q'), R = colIdx('R'),
       T = colIdx('T'), U = colIdx('U'), VV = colIdx('V'), W = colIdx('W'),
       Y = colIdx('Y'), Z = colIdx('Z'), AA = colIdx('AA'), AB = colIdx('AB'),
       AD = colIdx('AD'), AE = colIdx('AE'), AF = colIdx('AF'), AG = colIdx('AG');
-    for (let i = firstIdx; i <= lastIdx; i++) {
+    for (let i = 1; i < v.length; i++) {
       const row = v[i] || [];
       const unit = normalizeUnit(row[N]);
-      if (!unit || /tổng|toàn tỉnh/i.test(unit)) continue;
+      if (!isKnownUnit(unit)) continue;
       const ghPlan = num(row[O]), ghRaw = num(row[P]), ghExclude = num(row[Q]), ghActual = num(row[R]);
       const ghScore = num(row[T]), ghRank = num(row[U]);
       const ptmPlan = num(row[VV]), ptmActual = num(row[W]), ptmScore = num(row[Y]), ptmRank = num(row[Z]);

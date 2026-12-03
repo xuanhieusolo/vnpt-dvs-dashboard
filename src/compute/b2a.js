@@ -1,15 +1,17 @@
-const { num, clean, normalizeUnit, sortUnits, monthElapsed } = require('../util');
+const { num, clean, normalizeUnit, isKnownUnit, sortUnits, monthElapsed } = require('../util');
 const { SHEETS } = require('../config');
 
 async function buildB2A(reader, refDate) {
   const v = await reader.getRows(SHEETS.B2A);
   if (!v || !v.length) return { units: [], employees: [], totals: {}, elapsed: monthElapsed(refDate) };
 
+  // Chi 1 dong tieu de; khong phai moi don vi deu co mat trong block nay (vd thieu TT GP) nen loc
+  // theo danh sach don vi hop le thay vi gia dinh 1 khoang dong co dinh.
   const units = [];
-  for (let i = 3; i < Math.min(v.length, 30); i++) {
+  for (let i = 1; i < v.length; i++) {
     const row = v[i] || [];
     const unit = normalizeUnit(row[1]);
-    if (!unit || /tổng/i.test(unit)) continue;
+    if (!isKnownUnit(unit)) continue;
     const planExisting = num(row[3]);
     const planExistingSuccess = num(row[4]);
     const planPotential = num(row[5]);

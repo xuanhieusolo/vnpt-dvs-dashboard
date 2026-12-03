@@ -39,10 +39,10 @@ function parseDate(v) {
     m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
     return new Date(2000 + (+m[3]), +m[2] - 1, +m[1]);
   }
-  if (/^\d{4}-\d{1,2}-\d{1,2}/.test(s)) {
-    const d = new Date(s);
-    return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }
+  // Du lieu thuc te tu Chitiet_8901 (cot NGAY_CN) xuat ra dang yyyy-mm-dd - parse thu cong tung so
+  // (khong dung new Date(chuoi)) de tranh lech ngay do quy doi UTC/gio dia phuong tren server.
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
   if (/^\d{4,6}$/.test(s)) {
     const epoch = Date.UTC(1899, 11, 30);
     const d = new Date(epoch + Number(s) * 86400000);
@@ -78,6 +78,12 @@ function normalizeSegment(v) {
 function isExcluded8901Service(service) {
   const s = clean(service).toUpperCase().replace(/\s+/g, ' ').trim();
   return s === 'SMARTCA PS';
+}
+
+// Dung de loc dong du lieu theo DUNG danh sach don vi hop le, thay vi doan theo vi tri dong co dinh
+// (so dong tieu de/dong gop thuc te co the lech so voi gia dinh ban dau khi sheet thay doi bo cuc).
+function isKnownUnit(name) {
+  return UNIT_ORDER.indexOf(name) >= 0;
 }
 
 function normalizeUnitFilter(u) {
@@ -138,7 +144,7 @@ function safeFileName(s) {
 
 module.exports = {
   clean, num, parseDate, normalizeUnit, normalizeUnitCodeOrName, normalizeSegment,
-  isExcluded8901Service, normalizeUnitFilter, groupBy, sumBy, uniqueCount, uniqueSorted,
+  isExcluded8901Service, normalizeUnitFilter, isKnownUnit, groupBy, sumBy, uniqueCount, uniqueSorted,
   sortUnits, monthElapsed, isoDate, isoDateTime, stripDate, endOfDay, addDays, countRange,
   pctText, dateVN, formatMonthLabel, nowVN, colIdx, safeFileName
 };
