@@ -70,4 +70,30 @@ function deleteSource(month) {
   return { ok: true };
 }
 
-module.exports = { listSources, availableMonthsList, resolveMonthSource, testConnection, upsertSource, deleteSource, requiredSheetNames };
+/**
+ * Dong bo nguon du lieu theo thang tu bien moi truong SOURCES_JSON (mang JSON [{month,label,url}]),
+ * GOI MOI LAN KHOI DONG SERVER. Day la co che "tu phuc hoi" bat buoc tren PaaS co he thong file tam
+ * thoi (vd Render free) - moi lan redeploy, file data/sources.json se bi xoa sach vi nam tren dia
+ * tam; chi nhung gi duoc luu lai duoi dang bien moi truong (SOURCES_JSON) moi song sot qua redeploy.
+ * Khong xoa cac thang khac dang co san (vd admin moi them qua giao dien trong phien chay hien tai).
+ */
+async function reconcileSourcesFromEnv(username) {
+  const raw = process.env.SOURCES_JSON;
+  if (!raw || !raw.trim()) return { ok: true, skipped: true, message: 'Không có SOURCES_JSON.' };
+  let list;
+  try { list = JSON.parse(raw); } catch (e) { return { ok: false, message: 'SOURCES_JSON không phải JSON hợp lệ: ' + e.message }; }
+  if (!Array.isArray(list)) return { ok: false, message: 'SOURCES_JSON phải là một mảng [{month,label,url}].' };
+  const results = [];
+  for (const item of list) {
+    const res = await upsertSource({ month: item.month, label: item.label, url: item.url }, username || 'system-env');
+    results.push({ month: item.month, ok: res.ok, status: res.status, message: res.message });
+  }
+  return { ok: true, count: results.length, results };
+}
+
+/** Xuat cau hinh nguon hien tai thanh JSON de admin copy dan vao bien moi truong SOURCES_JSON tren Render. */
+function exportSourcesAsEnvJson() {
+  return JSON.stringify(listSources().map(x => ({ month: x.month, label: x.label, url: x.url })));
+}
+
+module.exports = { listSources, availableMonthsList, resolveMonthSource, testConnection, upsertSource, deleteSource, requiredSheetNames, reconcileSourcesFromEnv, exportSourcesAsEnvJson };

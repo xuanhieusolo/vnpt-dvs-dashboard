@@ -494,11 +494,13 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
             <input id="srcLabel" type="text" placeholder="Nhãn hiển thị (VD: Tháng 11/2026)" class="wide">
             <input id="srcUrl" type="text" placeholder="Dán link Google Sheet SL" class="wide">
           </div>
-          <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
             <button class="primary-btn" onclick="saveMonthlySource()">Lưu nguồn dữ liệu</button>
             <button class="export-btn" style="background:#64748B" onclick="testMonthlySource()">Kiểm tra kết nối</button>
+            <button class="export-btn" style="background:#8B5CF6" onclick="copySourcesEnvJson()" title="Sao chép JSON để dán vào biến môi trường SOURCES_JSON trên Render, giúp cấu hình không bị mất khi redeploy">Sao chép cấu hình bền vững</button>
           </div>
           <div id="srcTestResult" class="section-note"></div>
+          <div class="section-note" style="margin-top:6px"><b>Lưu ý quan trọng:</b> trên Render free, cấu hình nguồn dữ liệu sẽ <b>mất khi redeploy</b>. Sau khi thêm/sửa nguồn, bấm "Sao chép cấu hình bền vững" rồi dán vào biến môi trường <code>SOURCES_JSON</code> trong Render (tab Environment) để tự khôi phục mỗi lần khởi động.</div>
         </div>
       </div>
       <div class="card">
@@ -750,6 +752,17 @@ function saveMonthlySource(){
     loadAdminData();
     google.script.run.withSuccessHandler(months=>setupGlobalMonth(months,val('globalMonth'))).getAvailableMonths(AUTH_TOKEN);
   }).withFailureHandler(fail).upsertMonthlySourceAdmin(AUTH_TOKEN,payload);
+}
+function copySourcesEnvJson(){
+  callApi('exportSourcesEnvJson',[AUTH_TOKEN]).then(async r=>{
+    if(!r||!r.ok){alert('Không lấy được cấu hình.');return;}
+    try{
+      await navigator.clipboard.writeText(r.json);
+      alert('Đã sao chép JSON. Vào Render → service → tab Environment → biến SOURCES_JSON → dán đè vào đó → Save (sẽ tự redeploy).');
+    }catch(e){
+      prompt('Trình duyệt chặn sao chép tự động. Hãy tự copy đoạn JSON dưới đây rồi dán vào biến môi trường SOURCES_JSON trên Render:', r.json);
+    }
+  }).catch(e=>alert('Lỗi: '+(e.message||e)));
 }
 function testMonthlySource(){
   const url=val('srcUrl');if(!url){alert('Vui lòng dán link Google Sheet.');return;}

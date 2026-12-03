@@ -54,6 +54,11 @@ const methods = {
     return sources.testConnection(url);
   },
 
+  exportSourcesEnvJson: async ([token]) => {
+    auth.requireAdmin(token);
+    return { ok: true, json: sources.exportSourcesAsEnvJson() };
+  },
+
   listAccountsAdmin: async ([token]) => {
     auth.requireAdmin(token);
     return accounts.publicAccounts();

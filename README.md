@@ -106,6 +106,14 @@ Quy trình chung cho hầu hết PaaS hỗ trợ Node.js hoặc Docker:
    - Fly.io: thêm **Volume** (`fly volumes create`) và mount tương tự.
    Nếu PaaS bạn chọn không hỗ trợ ổ đĩa bền vững ở plan đang dùng, báo lại — tôi sẽ đổi sang lưu bằng một
    database nhỏ (vd SQLite kèm volume, hoặc Postgres managed) để tránh mất dữ liệu.
+
+   **Giải pháp tạm trên Render free (không có ổ đĩa bền vững):** đặt thêm biến môi trường
+   `SOURCES_JSON` (mảng JSON `[{month,label,url}]`) — server sẽ tự khôi phục lại các nguồn dữ liệu
+   theo tháng từ biến này mỗi lần khởi động, vì biến môi trường (khác file trên đĩa) luôn được Render
+   giữ lại qua các lần redeploy. Sau khi khai báo nguồn qua tab Quản trị, bấm nút **"Sao chép cấu hình
+   bền vững"** để lấy đúng JSON cần dán vào biến này. Lưu ý: tài khoản (ngoài tài khoản admin đầu
+   tiên từ `ADMIN_USERNAME`/`ADMIN_PASSWORD`) vẫn **chưa** có cơ chế tương tự — nếu bạn tạo thêm
+   tài khoản người dùng khác qua tab Quản trị, tài khoản đó sẽ mất khi redeploy tiếp theo.
 5. Sau khi deploy lần đầu, chạy `npm run create-admin` trên môi trường đó (hầu hết PaaS có "Shell"/"Run
    command" trong dashboard) để tạo tài khoản admin đầu tiên, hoặc đặt `ADMIN_USERNAME`/`ADMIN_PASSWORD`
    và để server tự seed khi `data/accounts.json` còn trống (không tự seed lại nếu đã có tài khoản).

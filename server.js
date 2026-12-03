@@ -14,6 +14,15 @@ async function seedAdminIfNeeded() {
   else console.warn(`Không đồng bộ được tài khoản admin: ${res.message}`);
 }
 
+async function reconcileSourcesIfNeeded() {
+  // Render free khong co o dia ben vung: data/sources.json se mat sau moi lan redeploy. Neu admin
+  // da dat bien moi truong SOURCES_JSON, khoi phuc lai ngay khi khoi dong de khong phai khai bao lai.
+  const res = await sources.reconcileSourcesFromEnv('system-env');
+  if (res.skipped) { console.warn(`Bỏ qua đồng bộ nguồn dữ liệu: ${res.message}`); return; }
+  if (!res.ok) { console.warn(`Không đồng bộ được nguồn dữ liệu từ SOURCES_JSON: ${res.message}`); return; }
+  console.log(`Đã đồng bộ ${res.count} nguồn dữ liệu từ SOURCES_JSON: ${res.results.map(r => r.month + '=' + (r.ok ? r.status : r.message)).join(', ')}`);
+}
+
 const app = express();
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -108,7 +117,7 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-seedAdminIfNeeded().finally(() => {
+Promise.allSettled([seedAdminIfNeeded(), reconcileSourcesIfNeeded()]).finally(() => {
   app.listen(PORT, () => {
     console.log(`Dashboard DVS dang chay tai http://localhost:${PORT}`);
   });
