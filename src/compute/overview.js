@@ -73,6 +73,9 @@ async function buildOverview(reader, refDate) {
     const vals = OVERVIEW_METRICS.map(m => u[m.key]).filter(v => v !== null && v !== undefined && isFinite(v));
     u.avgAchievement = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
     u.belowPaceCount = OVERVIEW_METRICS.filter(m => (u[m.key] || 0) < elapsed).length;
+    // Dung LUY KE (khong phu thuoc nhip thang) de xep hang/canh bao - tranh truong hop cuoi thang
+    // (elapsed=100%) khien moi don vi deu hien "duoi nhip" o ca 6 mang mot cach gia tao.
+    u.notAchievedYtdCount = OVERVIEW_METRICS.filter(m => (u[m.key + '_achievementYtd'] || 0) < 1).length;
   });
 
   return { elapsed, metrics, units };

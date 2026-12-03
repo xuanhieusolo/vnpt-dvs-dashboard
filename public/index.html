@@ -867,12 +867,12 @@ function buildOverviewInsight(){
   if((DATA.meta&&DATA.meta.selectedUnit)==='ALL'){
     const units=(d.units||[]).filter(u=>u&&u.unit);
     if(units.length){
-      const worst=units.slice().sort((a,b)=>Number(b.belowPaceCount||0)-Number(a.belowPaceCount||0))[0];
-      if(Number(worst.belowPaceCount||0)>0) items.push({cls:'i-bad', html:`Đơn vị cần quan tâm nhất: <b>${esc(worst.unit)}</b> đang có <b>${int(worst.belowPaceCount)}/6</b> nhóm doanh thu dưới nhịp thời gian.`});
-      const riskCount=units.filter(u=>Number(u.belowPaceCount||0)>=4).length;
+      const worst=units.slice().sort((a,b)=>Number(b.notAchievedYtdCount||0)-Number(a.notAchievedYtdCount||0))[0];
+      if(Number(worst.notAchievedYtdCount||0)>0) items.push({cls:'i-bad', html:`Đơn vị cần quan tâm nhất: <b>${esc(worst.unit)}</b> đang có <b>${int(worst.notAchievedYtdCount)}/6</b> nhóm doanh thu chưa đạt KH lũy kế.`});
+      const riskCount=units.filter(u=>Number(u.notAchievedYtdCount||0)>=4).length;
       items.push(riskCount>0
-        ? {cls:'i-bad', html:`Có <b>${int(riskCount)}</b> đơn vị chậm từ 4/6 nhóm doanh thu trở lên — nên ưu tiên giao ban trực tiếp với các đơn vị này.`}
-        : {cls:'i-good', html:'Không có đơn vị nào chậm từ 4/6 nhóm doanh thu trở lên trong kỳ này.'});
+        ? {cls:'i-bad', html:`Có <b>${int(riskCount)}</b> đơn vị chưa đạt KH lũy kế từ 4/6 nhóm doanh thu trở lên — nên ưu tiên giao ban trực tiếp với các đơn vị này.`}
+        : {cls:'i-good', html:'Không có đơn vị nào chưa đạt KH lũy kế từ 4/6 nhóm doanh thu trở lên trong kỳ này.'});
     }
   }
   return items;
@@ -952,7 +952,8 @@ function buildAlertsInsight(d){
 }
 
 /* ===== TONG QUAN DIEU HANH - ma tran toan bo hang muc x don vi tren 1 man hinh ===== */
-const EXEC_METRIC_COLS=[['DVS','DVS'],['CQS','CQS'],['ATTT','ATTT'],['YTS','YTS'],['GDS','GDS'],['QTDN','QTDN DT'],['renewal','Gia hạn'],['ptm','PTM QTDN'],['hkd','PTM HKD'],['newBiz','DN MTL'],['b2a','B2A'],['am','AM']];
+const EXEC_METRIC_COLS=[['DVS','DVS','ytd'],['CQS','CQS','ytd'],['ATTT','ATTT','ytd'],['YTS','YTS','ytd'],['GDS','GDS','ytd'],['QTDN','QTDN DT','ytd'],['renewal','Gia hạn','month'],['ptm','PTM QTDN','month'],['hkd','PTM HKD','month'],['newBiz','DN MTL','month'],['b2a','B2A','month'],['am','AM','month']];
+function execColThreshold(c,elapsed){ return c[2]==='ytd'?1:elapsed; }
 function buildExecMatrix(){
   const ov=((DATA.overview&&DATA.overview.units)||[]);
   const qOps={}; ((DATA.qtdn&&DATA.qtdn.ops)||[]).forEach(o=>qOps[o.unit]=o);
@@ -964,17 +965,21 @@ function buildExecMatrix(){
     const b2aAch=(b.existing&&b.potential)?(Number(b.existing.achievement||0)+Number(b.potential.achievement||0))/2:null;
     const amRate=a.amCount?1-Number(a.noRevenueRate||0):null;
     return {
-      unit:u.unit, DVS:u.DVS, CQS:u.CQS, ATTT:u.ATTT, YTS:u.YTS, GDS:u.GDS, QTDN:u.QTDN,
+      // 6 mang doanh thu dung LUY KE (achievementYtd) lam can cu chinh - on dinh hon, tranh bien dong theo thang lam
+      // bang tong hop trong o "6/6 duoi nhip" gia tao (vi elapsed=100% vao cuoi thang khien moi don vi deu "duoi nhip thang").
+      unit:u.unit, DVS:u.DVS_achievementYtd, CQS:u.CQS_achievementYtd, ATTT:u.ATTT_achievementYtd, YTS:u.YTS_achievementYtd, GDS:u.GDS_achievementYtd, QTDN:u.QTDN_achievementYtd,
       renewal:q.renewal?q.renewal.achievement:null, ptm:q.ptm?q.ptm.achievement:null,
       hkd:q.hkd?q.hkd.achievement:null, newBiz:q.newBiz?q.newBiz.achievement:null,
       b2a:b2aAch, am:amRate
     };
   });
   rows.forEach(r=>{
-    const vals=EXEC_METRIC_COLS.map(c=>r[c[0]]).filter(v=>v!==null&&v!==undefined&&isFinite(v));
+    const trackedCols=EXEC_METRIC_COLS.filter(c=>{const v=r[c[0]];return v!==null&&v!==undefined&&isFinite(v);});
+    const vals=trackedCols.map(c=>r[c[0]]);
     r.avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+    r.avgTarget=trackedCols.length?trackedCols.reduce((s,c)=>s+execColThreshold(c,elapsed),0)/trackedCols.length:elapsed;
     r.tracked=vals.length;
-    r.below=EXEC_METRIC_COLS.filter(c=>{const v=r[c[0]];return v!==null&&v!==undefined&&isFinite(v)&&v<elapsed;}).length;
+    r.below=EXEC_METRIC_COLS.filter(c=>{const v=r[c[0]];return v!==null&&v!==undefined&&isFinite(v)&&v<execColThreshold(c,elapsed);}).length;
   });
   return {rows,elapsed};
 }
@@ -987,8 +992,8 @@ function buildExecInsight(rows,elapsed){
   if(best&&best.unit) items.push({cls:'i-good', html:`Đơn vị dẫn đầu toàn diện các hạng mục: <b>${esc(best.unit)}</b> (${pct(best.avg)}).`});
   const manyBelow=rows.filter(r=>r.below>=6).length;
   items.push(manyBelow>0
-    ? {cls:'i-bad', html:`<b>${int(manyBelow)}</b> đơn vị đang dưới nhịp ở từ 6/${EXEC_METRIC_COLS.length} hạng mục trở lên — nên ưu tiên giao ban trực tiếp.`}
-    : {cls:'i-good', html:`Không có đơn vị nào dưới nhịp quá nửa số hạng mục theo dõi.`});
+    ? {cls:'i-bad', html:`<b>${int(manyBelow)}</b> đơn vị đang chưa đạt ở từ 6/${EXEC_METRIC_COLS.length} hạng mục trở lên (6 mảng DT xét theo lũy kế, 6 hạng mục còn lại xét theo nhịp tháng) — nên ưu tiên giao ban trực tiếp.`}
+    : {cls:'i-good', html:`Không có đơn vị nào chưa đạt quá nửa số hạng mục theo dõi.`});
   return items;
 }
 function renderExec(){
@@ -1001,7 +1006,7 @@ function renderExec(){
   const trackedSlots=rows.reduce((s,r)=>s+r.tracked,0);
   const dvsMetric=((DATA.overview.metrics||[]).find(x=>x.key==='DVS'))||{};
   const metricsAll=(DATA.overview.metrics||[]).filter(Boolean);
-  const achievedCount=metricsAll.filter(m=>Number(m.achievement||0)>=elapsed).length;
+  const achievedCount=metricsAll.filter(m=>Number(m.achievementYtd||0)>=1).length;
   const notAchievedCount=metricsAll.length-achievedCount;
   const dayGrowth=(D8901&&D8901.dailyBySegment)?D8901.dailyBySegment.dayGrowth:null;
   byId('execKpis').innerHTML=[
@@ -1009,14 +1014,14 @@ function renderExec(){
     ['Tổng thực hiện DVS tháng',num(dvsMetric.actual,1)+' tr.đ','Lũy kế: '+num(dvsMetric.actualYtd,1)+' tr.đ',''],
     ['Tỷ lệ hoàn thành KH',pct(dvsMetric.achievement),'So nhịp thời gian '+pct(elapsed)+' '+(trendBadge((dvsMetric.achievement||0)-elapsed)||''),''],
     ['Tăng trưởng so hôm trước',dayGrowth==null?'—':signedPct(dayGrowth),'Theo sản lượng 8901 ngày gần nhất',''],
-    ['Chỉ tiêu đạt kế hoạch',int(achievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu đạt/vượt nhịp tháng',''],
-    ['Chỉ tiêu chưa đạt kế hoạch',int(notAchievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu dưới nhịp tháng',''],
+    ['Chỉ tiêu đạt kế hoạch',int(achievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu đạt/vượt KH lũy kế',''],
+    ['Chỉ tiêu chưa đạt kế hoạch',int(notAchievedCount)+'/'+int(metricsAll.length),'Mảng doanh thu chưa đạt KH lũy kế',''],
     ['Đơn vị kết quả tốt nhất',esc(best.unit||'—'),'Điểm TB tất cả hạng mục: '+pct(best.avg||0),''],
     ['Đơn vị cần tập trung điều hành',esc(worst.unit||'—'),'Điểm TB tất cả hạng mục: '+pct(worst.avg||0),'']
   ].map(x=>kpi(x[0],x[1],x[2],x[3])).join('');
 
-  byId('execMatrixTable').innerHTML='<thead><tr><th>Đơn vị</th>'+EXEC_METRIC_COLS.map(c=>`<th class="center">${esc(c[1])}</th>`).join('')+'<th class="num">Điểm TB</th><th class="num">Dưới nhịp</th></tr></thead><tbody>'+
-    sorted.map(r=>`<tr><td class="strong">${esc(r.unit)}</td>${EXEC_METRIC_COLS.map(c=>`<td class="center">${r[c[0]]==null?'—':metricPct(r[c[0]],elapsed)}</td>`).join('')}<td class="num strong">${pct(r.avg)}</td><td class="num">${r.below}/${r.tracked}</td></tr>`).join('')+
+  byId('execMatrixTable').innerHTML='<thead><tr><th>Đơn vị</th>'+EXEC_METRIC_COLS.map(c=>`<th class="center" title="${c[2]==='ytd'?'Theo lũy kế (TH LK/KH LK)':'Theo nhịp tháng'}">${esc(c[1])}${c[2]==='ytd'?' <span class="sub" style="font-weight:400">(LK)</span>':''}</th>`).join('')+'<th class="num">Điểm TB</th><th class="num">Chưa đạt</th></tr></thead><tbody>'+
+    sorted.map(r=>`<tr><td class="strong">${esc(r.unit)}</td>${EXEC_METRIC_COLS.map(c=>`<td class="center">${r[c[0]]==null?'—':metricPct(r[c[0]],execColThreshold(c,elapsed))}</td>`).join('')}<td class="num strong">${pct(r.avg)}</td><td class="num">${r.below}/${r.tracked}</td></tr>`).join('')+
     '</tbody>';
 
   const ut=((DATA.alerts&&DATA.alerts.unitTable)||[]).slice(0,5);
@@ -1026,9 +1031,9 @@ function renderExec(){
 }
 function drawExecCharts(){
   const el=byId('execUnitRankChart');if(!el)return;
-  const {rows,elapsed}=buildExecMatrix();
+  const {rows}=buildExecMatrix();
   const sorted=rows.slice().sort((a,b)=>b.avg-a.avg);
-  el.innerHTML=bulletList(sorted.map(r=>bulletPctRow(r.unit,r.avg,elapsed)));
+  el.innerHTML=bulletList(sorted.map(r=>bulletPctRow(r.unit,r.avg,r.avgTarget)));
 }
 
 function renderOverview(){
@@ -1068,7 +1073,7 @@ function renderOverview(){
       '<th class="num">YTS</th>'+
       '<th class="num">GDS</th>'+
       '<th class="num">QTDN</th>'+
-      '<th class="num">Dưới nhịp</th>'+
+      '<th class="num">Dưới nhịp (tháng)</th>'+
     '</tr></thead><tbody>'+
     unitRows.map(u=>`<tr>
       <td class="strong">${esc(u.unit)}</td>
