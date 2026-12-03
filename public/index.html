@@ -317,7 +317,8 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
     </div>
     <div class="filter-hint">Tháng dữ liệu chọn nguồn Google Sheet SL do quản trị viên khai báo; Đơn vị áp dụng cho toàn dashboard; Từ/Đến ngày, PTM/Gia hạn, Mảng và Dịch vụ chi tiết áp dụng cho tab Nhịp bán hàng DVS.</div>
     <div class="tabs">
-      <button type="button" class="tab active" data-tab="overview">Kết quả doanh thu</button>
+      <button type="button" class="tab active" data-tab="exec">Tổng quan điều hành</button>
+      <button type="button" class="tab" data-tab="overview">Kết quả doanh thu</button>
       <button type="button" class="tab" data-tab="bsc">Tổng hợp BSC</button>
       <button type="button" class="tab" data-tab="qtdn">QTDN</button>
       <button type="button" class="tab" data-tab="b2a">B2A</button>
@@ -331,8 +332,23 @@ th{background:#f5f8fc;color:#60748a;font-size:11px!important;padding:11px 12px!i
 
 <div id="appError" class="hidden" role="alert"><span id="appErrorText"></span><button type="button" onclick="loadAll()">Thử tải lại</button></div>
 <div class="wrap">
+  <!-- TONG QUAN DIEU HANH (trang chu moi) -->
+  <section id="exec" class="panel active">
+    <div class="section-title"><div><h2>Tổng quan điều hành</h2><div class="desc">Ma trận kết quả tất cả hạng mục theo từng đơn vị — nhìn 1 màn hình để biết ngay chỗ nào đang tốt, chỗ nào cần tập trung xử lý.</div></div></div>
+    <div id="execKpis" class="kpis four"></div>
+    <div id="execInsight" class="insight-box"></div>
+    <div class="grid2">
+      <div class="card"><div class="head">Xếp hạng tổng hợp theo đơn vị <span class="muted">Điểm trung bình các hạng mục (%)</span></div><div id="execUnitRankChart" class="chart tall"></div></div>
+      <div class="card"><div class="head">Top 5 đơn vị cần ưu tiên xử lý <span class="muted">Điểm rủi ro tổng hợp</span></div><div class="body"><div id="execTopIssues"></div></div></div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="head">Ma trận kết quả theo hạng mục <span class="muted">Xanh = đạt nhịp • Vàng = cận nhịp • Đỏ = dưới nhịp. Bấm vào ô để xem chi tiết tab tương ứng.</span></div>
+      <div class="body table-wrap"><table id="execMatrixTable"></table></div>
+    </div>
+  </section>
+
   <!-- OVERVIEW -->
-  <section id="overview" class="panel active">
+  <section id="overview" class="panel">
     <div class="section-title"><div><h2>Kết quả doanh thu DVS</h2><div class="desc">Theo dõi kết quả tháng, lũy kế và mức hoàn thành theo từng mảng dịch vụ.</div></div></div>
     <div id="overviewInsight" class="insight-box"></div>
     <div id="overviewKpis" class="kpis four"></div>
@@ -800,7 +816,7 @@ function safeMetric(m){
 }
 function safeNested(obj,key){ return safeMetric(obj&&obj[key]); }
 function renderAll(){
-  renderOverview();renderBSC();renderQTDN();renderB2A();renderAM();render8901();renderAlerts();
+  renderOverview();renderBSC();renderQTDN();renderB2A();renderAM();render8901();renderAlerts();renderExec();
   google.charts.setOnLoadCallback(drawAllCharts);
 }
 /* ===== Nhận định nhanh (đánh giá tự động) - giúp nhìn ra điểm xấu cần cải thiện mà không cần đọc hết bảng/biểu đồ ===== */
@@ -908,6 +924,83 @@ function buildAlertsInsight(d){
     items.push({cls:'i-bad', html:`Đơn vị cần ưu tiên điều hành nhất: <b>${esc(top.unit)}</b> (điểm rủi ro ${int(top.score)}) — ${top.issues&&top.issues.length? esc(top.issues.slice(0,3).join('; ')):'nhiều chỉ tiêu dưới nhịp'}.`});
   }
   return items;
+}
+
+/* ===== TONG QUAN DIEU HANH - ma tran toan bo hang muc x don vi tren 1 man hinh ===== */
+const EXEC_METRIC_COLS=[['DVS','DVS'],['CQS','CQS'],['ATTT','ATTT'],['YTS','YTS'],['GDS','GDS'],['QTDN','QTDN DT'],['renewal','Gia hạn'],['ptm','PTM QTDN'],['hkd','PTM HKD'],['newBiz','DN MTL'],['b2a','B2A'],['am','AM']];
+function buildExecMatrix(){
+  const ov=((DATA.overview&&DATA.overview.units)||[]);
+  const qOps={}; ((DATA.qtdn&&DATA.qtdn.ops)||[]).forEach(o=>qOps[o.unit]=o);
+  const bMap={}; ((DATA.b2a&&DATA.b2a.units)||[]).forEach(u=>bMap[u.unit]=u);
+  const aMap={}; ((DATA.am&&DATA.am.units)||[]).forEach(u=>aMap[u.unit]=u);
+  const elapsed=Number((DATA.overview&&DATA.overview.elapsed)||0);
+  const rows=ov.map(u=>{
+    const q=qOps[u.unit]||{}, b=bMap[u.unit]||{}, a=aMap[u.unit]||{};
+    const b2aAch=(b.existing&&b.potential)?(Number(b.existing.achievement||0)+Number(b.potential.achievement||0))/2:null;
+    const amRate=a.amCount?1-Number(a.noRevenueRate||0):null;
+    return {
+      unit:u.unit, DVS:u.DVS, CQS:u.CQS, ATTT:u.ATTT, YTS:u.YTS, GDS:u.GDS, QTDN:u.QTDN,
+      renewal:q.renewal?q.renewal.achievement:null, ptm:q.ptm?q.ptm.achievement:null,
+      hkd:q.hkd?q.hkd.achievement:null, newBiz:q.newBiz?q.newBiz.achievement:null,
+      b2a:b2aAch, am:amRate
+    };
+  });
+  rows.forEach(r=>{
+    const vals=EXEC_METRIC_COLS.map(c=>r[c[0]]).filter(v=>v!==null&&v!==undefined&&isFinite(v));
+    r.avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+    r.tracked=vals.length;
+    r.below=EXEC_METRIC_COLS.filter(c=>{const v=r[c[0]];return v!==null&&v!==undefined&&isFinite(v)&&v<elapsed;}).length;
+  });
+  return {rows,elapsed};
+}
+function buildExecInsight(rows,elapsed){
+  const items=[];
+  if(!rows.length) return items;
+  const sorted=rows.slice().sort((a,b)=>b.avg-a.avg);
+  const best=sorted[0], worst=sorted[sorted.length-1];
+  if(worst&&worst.unit) items.push({cls:'i-bad', html:`Đơn vị có điểm trung bình toàn hạng mục thấp nhất: <b>${esc(worst.unit)}</b> (${pct(worst.avg)}) — cần rà soát tổng thể, không chỉ riêng 1 mảng.`});
+  if(best&&best.unit) items.push({cls:'i-good', html:`Đơn vị dẫn đầu toàn diện các hạng mục: <b>${esc(best.unit)}</b> (${pct(best.avg)}).`});
+  const manyBelow=rows.filter(r=>r.below>=6).length;
+  items.push(manyBelow>0
+    ? {cls:'i-bad', html:`<b>${int(manyBelow)}</b> đơn vị đang dưới nhịp ở từ 6/${EXEC_METRIC_COLS.length} hạng mục trở lên — nên ưu tiên giao ban trực tiếp.`}
+    : {cls:'i-good', html:`Không có đơn vị nào dưới nhịp quá nửa số hạng mục theo dõi.`});
+  return items;
+}
+function renderExec(){
+  if(!DATA||!DATA.overview) return;
+  const {rows,elapsed}=buildExecMatrix();
+  const sorted=rows.slice().sort((a,b)=>b.avg-a.avg);
+  const worst=rows.slice().sort((a,b)=>a.avg-b.avg)[0]||{};
+  const totalSlots=EXEC_METRIC_COLS.length*rows.length;
+  const okSlots=rows.reduce((s,r)=>s+(r.tracked-r.below),0);
+  const trackedSlots=rows.reduce((s,r)=>s+r.tracked,0);
+  const dvsYtd=((DATA.overview.metrics||[]).find(x=>x.key==='DVS')||{}).achievementYtd||0;
+  byId('execKpis').innerHTML=[
+    ['Điểm TB toàn tỉnh',pct(rows.length?rows.reduce((s,r)=>s+r.avg,0)/rows.length:0),'Trung bình tất cả hạng mục','Tất cả đơn vị'],
+    ['Tỷ lệ hạng mục đạt nhịp',pct(trackedSlots?okSlots/trackedSlots:0),okSlots+'/'+trackedSlots+' lượt đơn vị × hạng mục',''],
+    ['Đơn vị cần quan tâm nhất',esc(worst.unit||'—'),'Điểm TB '+pct(worst.avg||0),''],
+    ['DT DVS lũy kế toàn tỉnh',pct(dvsYtd),'So với kế hoạch năm','']
+  ].map(x=>kpi(x[0],x[1],x[2],x[3])).join('');
+
+  byId('execMatrixTable').innerHTML='<thead><tr><th>Đơn vị</th>'+EXEC_METRIC_COLS.map(c=>`<th class="center">${esc(c[1])}</th>`).join('')+'<th class="num">Điểm TB</th><th class="num">Dưới nhịp</th></tr></thead><tbody>'+
+    sorted.map(r=>`<tr><td class="strong">${esc(r.unit)}</td>${EXEC_METRIC_COLS.map(c=>`<td class="center">${r[c[0]]==null?'—':metricPct(r[c[0]],elapsed)}</td>`).join('')}<td class="num strong">${pct(r.avg)}</td><td class="num">${r.below}/${r.tracked}</td></tr>`).join('')+
+    '</tbody>';
+
+  const ut=((DATA.alerts&&DATA.alerts.unitTable)||[]).slice(0,5);
+  byId('execTopIssues').innerHTML=ut.length?ut.map((x,i)=>`<div class="alert ${i===0?'danger':'warning'}"><div class="alert-title">#${i+1} ${esc(x.unit)}<span class="score">${int(x.score)}</span></div><div class="alert-detail">${x.issues&&x.issues.length?esc(x.issues.slice(0,3).join('; ')):'Nhiều chỉ tiêu dưới nhịp'}</div></div>`).join(''):'<div class="section-note">Chưa có dữ liệu điểm nghẽn.</div>';
+
+  renderInsightBox('execInsight','Nhận định nhanh - Toàn cảnh điều hành',buildExecInsight(rows,elapsed));
+}
+function drawExecCharts(){
+  const el=byId('execUnitRankChart');if(!el)return;
+  const {rows,elapsed}=buildExecMatrix();
+  const sorted=rows.slice().sort((a,b)=>a.avg-b.avg);
+  el.style.height=Math.max(260,sorted.length*20+60)+'px';
+  const dt=new google.visualization.DataTable();
+  dt.addColumn('string','Đơn vị');dt.addColumn('number','Điểm TB (%)');dt.addColumn({type:'string',role:'style'});dt.addColumn({type:'string',role:'annotation'});
+  sorted.forEach(r=>dt.addRow([r.unit,r.avg*100,statusColor(r.avg,elapsed),pct(r.avg)]));
+  const o=opt();o.legend={position:'none'};o.chartArea={left:105,top:10,width:'74%',height:'86%'};o.hAxis={title:'Điểm trung bình (%)',minValue:0,textStyle:{fontSize:9}};o.vAxis={textStyle:{fontSize:9.5}};o.annotations={alwaysOutside:true,textStyle:{fontSize:9,bold:true}};
+  new google.visualization.BarChart(el).draw(dt,o);
 }
 
 function renderOverview(){
@@ -1153,7 +1246,7 @@ function exportUnitWord(){
 /* ===== Charts ===== */
 function drawAllCharts(){
   if(!DATA||!google.visualization||!google.visualization.DataTable)return;
-  const active=document.querySelector('.panel.active');if(!active)return;const fn={overview:drawOverviewCharts,bsc:drawBSCCharts,qtdn:drawQTDNCharts,b2a:drawB2ACharts,am:drawAMCharts,d8901:draw8901Charts,alerts:drawAlertChart}[active.id];if(fn)fn();
+  const active=document.querySelector('.panel.active');if(!active)return;const fn={exec:drawExecCharts,overview:drawOverviewCharts,bsc:drawBSCCharts,qtdn:drawQTDNCharts,b2a:drawB2ACharts,am:drawAMCharts,d8901:draw8901Charts,alerts:drawAlertChart}[active.id];if(fn)fn();
 }
 function opt(){
   return {backgroundColor:'transparent',fontName:'Arial',legend:{position:'bottom',textStyle:{fontSize:13,color:'#475569'}},
